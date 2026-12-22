@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jurnal Proyek — Tajug Digital Lab</title>
+  <meta name="description" content="Jurnal eksperimen Tajug Digital Lab: proyek yang sedang berjalan, yang direncanakan, dan catatan statusnya. Jujur, tanpa proyek karangan.">
+  <meta name="theme-color" content="#10283D">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body id="top">
+
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+  <!-- ====================== HEADER & NAVIGASI ====================== -->
+  <header class="site-header" data-header>
+    <div class="wrap header-bar">
+      <a class="brand" href="index.html" aria-label="Tajug Digital Lab — Beranda">
+        <span class="brand-word">TAJUG<span class="brand-dl">.DL</span></span>
+        <span class="brand-meta">Learn. Experiment.<br>Create.</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Buka menu navigasi" data-nav-toggle>
+        <span class="nav-toggle-label" aria-hidden="true">Menu</span>
+        <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Navigasi utama" data-nav>
+        <ul class="nav-list">
+          <li><a href="index.html"><span class="nav-index" aria-hidden="true">01</span>Beranda</a></li>
+          <li><a href="about.html"><span class="nav-index" aria-hidden="true">02</span>Tentang</a></li>
+          <li><a href="learning.html"><span class="nav-index" aria-hidden="true">03</span>Learning</a></li>
+          <li><a href="projects.html" aria-current="page"><span class="nav-index" aria-hidden="true">04</span>Proyek</a></li>
+          <li><a href="knowledge.html"><span class="nav-index" aria-hidden="true">05</span>Knowledge</a></li>
+        </ul>
+        <div class="nav-foot">
+          <p class="nav-foot-note">Komunitas teknologi independen<br>Blok Tajug, Balongan, Indramayu.</p>
+          <a class="btn btn--light" href="join.html">Join the initiative <span class="btn-arrow" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
+        </div>
+      </nav>
+      <a class="btn btn--header" href="join.html">Join Us <span class="btn-arrow" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
+    </div>
+  </header>
+
+  <noscript>
+    <style>
+      .nav-toggle { display: none; }
+      .header-bar { flex-wrap: wrap; height: auto; padding-block: 0.75rem; }
+      .site-nav { position: static; width: 100%; opacity: 1; visibility: visible; pointer-events: auto; transform: none; background: transparent; color: var(--color-navy); padding: 0; }
+      .nav-list { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; border-top: 0; }
+      .nav-list a { border: 0; padding: 0.3rem 0; color: var(--color-charcoal); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
+      .nav-foot { display: none; }
+    </style>
+  </noscript>
+
+  <main id="main">
+
+    <!-- ====================== PAGE HEAD ====================== -->
+    <section class="page-head" aria-labelledby="page-title">
+      <div class="wrap">
+        <nav aria-label="Remah roti">
+          <ol class="breadcrumb">
+            <li><a href="index.html">Beranda</a></li>
+            <li aria-current="page">Proyek</li>
+          </ol>
+        </nav>
+        <div class="page-head-grid">
+          <div class="page-head-copy" data-reveal>
+            <p class="kicker"><span class="kicker-num">04</span>Jurnal proyek</p>
+            <h1 class="page-title" id="page-title">
+              Jurnal
+              <span class="serif">eksperimen.</span>
+            </h1>
+            <p class="page-intro">
+              Halaman ini mencatat proyek dan eksperimen Tajug Digital Lab beserta statusnya.
+              Kami hanya menulis apa yang benar-benar dikerjakan atau sedang disiapkan —
+              belum ada proyek yang selesai.
+            </p>
+          </div>
+          <p class="page-index" aria-hidden="true">04</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== 01 ARTI STATUS ====================== -->
+    <section class="section section--tight" aria-labelledby="legend-title">
+      <div class="wrap">
+        <h2 class="kicker" id="legend-title">Arti status proyek</h2>
+        <div class="legend-grid">
+          <div class="legend-item">
+            <span class="status status--planned">Direncanakan</span>
+            <p class="legend-desc">Sudah masuk rencana, belum dikerjakan.</p>
+          </div>
+          <div class="legend-item">
+            <span class="status status--active">Sedang berjalan</span>
+            <p class="legend-desc">Sedang dikerjakan atau diuji saat ini.</p>
+          </div>
+          <div class="legend-item">
+            <span class="status status--experiment">Eksperimen</span>
+            <p class="legend-desc">Uji coba kecil untuk belajar, belum tentu jadi proyek.</p>
+          </div>
+          <div class="legend-item">
+            <span class="status status--done">Selesai</span>
+            <p class="legend-desc">Sudah tuntas dan bisa dilihat hasilnya.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== 02 JURNAL (FILTER) ====================== -->
+    <section class="section section--rule" id="jurnal" aria-labelledby="journal-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <p class="kicker"><span class="kicker-num">02</span>Entri jurnal</p>
+          <h2 class="section-title" id="journal-title">Yang sedang berjalan, direncanakan, dan <span class="serif">belum ada.</span></h2>
+          <p class="section-note">
+            Gunakan filter untuk melihat entri berdasarkan status. Filter "Selesai" sengaja
+            dibiarkan kosong karena memang belum ada proyek yang selesai.
+          </p>
+        </div>
+
+        <div data-filter-root data-reveal>
+          <div class="journal-tools">
+            <div class="filter-group" role="group" aria-label="Filter jurnal berdasarkan status">
+              <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">
+                Semua <span class="filter-count" data-filter-count>03</span>
+              </button>
+              <button class="filter-btn" type="button" data-filter="berjalan" aria-pressed="false">
+                Berjalan <span class="filter-count" data-filter-count>01</span>
+              </button>
+              <button class="filter-btn" type="button" data-filter="direncanakan" aria-pressed="false">
+                Direncanakan <span class="filter-count" data-filter-count>02</span>
+              </button>
+              <button class="filter-btn" type="button" data-filter="selesai" aria-pressed="false">
+                Selesai <span class="filter-count" data-filter-count>00</span>
+              </button>
+            </div>
+            <p class="filter-status" data-filter-status aria-live="polite">Menampilkan 03 dari 03 entri</p>
+          </div>
+
+          <div class="journal-list">
+            <article class="journal-entry" data-entry data-status="berjalan">
+              <p class="journal-code"><strong>EXP—001</strong><span>Web</span></p>
+              <div class="journal-main">
+                <h3 class="journal-title">Situs ini sedang dibuat</h3>
+                <p class="journal-summary">
+                  Website Tajug Digital Lab dibangun sendiri dengan HTML, CSS, dan JavaScript
+                  murni. Prosesnya menjadi media belajar pertama kami: struktur halaman,
+                  tipografi editorial, responsivitas di ponsel, aksesibilitas, dan performa.
+                  Desainnya masih akan terus disempurnakan seiring bertambahnya kemampuan.
+                </p>
+              </div>
+              <div class="journal-meta">
+                <span class="status status--active">Sedang berjalan</span>
+                <div class="journal-tags">
+                  <span class="tag">HTML</span>
+                  <span class="tag">CSS</span>
+                  <span class="tag">JavaScript</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="journal-entry" data-entry data-status="direncanakan">
+              <p class="journal-code"><strong>EXP—002</strong><span>Eksperimen</span></p>
+              <div class="journal-main">
+                <h3 class="journal-title">Eksperimen belajar pertama</h3>
+                <p class="journal-summary">
+                  Kami sedang menentukan topik eksperimen pertama yang cukup kecil untuk
+                  diselesaikan dan cukup jelas untuk dicatat. Belum ada hasil dan belum ada
+                  tanggal pasti — entri ini akan diperbarui ketika eksperimen benar-benar
+                  dimulai.
+                </p>
+              </div>
+              <div class="journal-meta">
+                <span class="status status--planned">Direncanakan</span>
+                <div class="journal-tags">
+                  <span class="tag">Eksperimen</span>
+                  <span class="tag">Belum dimulai</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="journal-entry" data-entry data-status="direncanakan">
+              <p class="journal-code"><strong>EXP—003</strong><span>Dokumentasi</span></p>
+              <div class="journal-main">
+                <h3 class="journal-title">Jurnal belajar terbuka</h3>
+                <p class="journal-summary">
+                  Menyiapkan format catatan belajar yang bisa dibaca ulang: apa yang dicoba,
+                  apa yang terjadi, dan pelajaran apa yang diambil. Formatnya masih diuji dan
+                  belum dipublikasikan sebagai arsip lengkap di halaman Knowledge.
+                </p>
+              </div>
+              <div class="journal-meta">
+                <span class="status status--planned">Direncanakan</span>
+                <div class="journal-tags">
+                  <span class="tag">Knowledge</span>
+                  <span class="tag">Draft</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="filter-empty" data-filter-empty hidden>
+            <span class="tag">Tidak ada entri</span>
+            <p class="filter-empty-title">Belum ada entri untuk filter ini.</p>
+            <p class="filter-empty-text">
+              Ini bukan kesalahan — memang belum ada pekerjaan berstatus tersebut yang bisa
+              kami catat. Coba pilih filter lain.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== 03 CARA KAMI MENCATAT ====================== -->
+    <section class="section section--teal" aria-labelledby="principle-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <p class="kicker"><span class="kicker-num">03</span>Cara kami mencatat</p>
+          <h2 class="section-title" id="principle-title">Jurnal ini adalah alat belajar, <span class="serif">bukan pameran.</span></h2>
+        </div>
+
+        <ol class="step-grid" role="list" data-reveal>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">01</span>
+            <h3 class="step-title">Hanya yang nyata</h3>
+            <p class="step-text">
+              Kalau belum dikerjakan, statusnya "direncanakan". Tidak ada proyek, mitra,
+              atau pencapaian yang dikarang untuk mengisi halaman.
+            </p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">02</span>
+            <h3 class="step-title">Status yang jujur</h3>
+            <p class="step-text">
+              Setiap entri punya status yang bisa diperiksa: direncanakan, berjalan,
+              eksperimen, atau selesai — dan statusnya diperbarui apa adanya.
+            </p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">03</span>
+            <h3 class="step-title">Gagal pun dicatat</h3>
+            <p class="step-text">
+              Eksperimen yang tidak berjalan sesuai harapan tetap ditulis, karena bagian
+              itu sering kali paling berguna untuk dipelajari.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ====================== CTA ====================== -->
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div class="wrap cta-grid">
+        <div class="cta-copy" data-reveal>
+          <p class="kicker">Punya ide?</p>
+          <h2 class="cta-title" id="cta-title">Ada ide proyek yang bisa <span class="serif">dikerjakan bersama?</span></h2>
+          <p class="cta-note">
+            Kami terbuka untuk usulan proyek kecil, eksperimen belajar, atau kolaborasi
+            yang relevan dengan lingkungan sekitar.
+          </p>
+        </div>
+        <div class="cta-actions" data-reveal>
+          <a class="btn" href="join.html">Usulkan atau berkolaborasi <span class="btn-arrow" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====================== FOOTER EDITORIAL ====================== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <p class="kicker">Tajug Digital Lab</p>
+          <p class="footer-statement">
+            Ruang belajar dan bereksperimen teknologi yang tumbuh dari Blok Tajug —
+            kecil, terbuka, dan masih di tahap awal.
+          </p>
+          <p class="footer-tagline">Learn. Experiment. Create.</p>
+        </div>
+
+        <nav class="footer-col" aria-label="Navigasi footer">
+          <h2 class="footer-title">Halaman</h2>
+          <ul class="footer-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="about.html">Tentang</a></li>
+            <li><a href="learning.html">Learning</a></li>
+            <li><a href="projects.html">Proyek</a></li>
+            <li><a href="knowledge.html">Knowledge</a></li>
+            <li><a href="join.html">Join Us</a></li>
+          </ul>
+        </nav>
+
+        <div class="footer-col">
+          <h2 class="footer-title">Kontak &amp; Lokasi</h2>
+          <ul class="footer-links">
+            <li data-contact-item><a href="join.html" data-contact-link data-contact="email">Email</a></li>
+            <li data-contact-item><a href="join.html" data-contact-link data-contact="instagram">Instagram</a></li>
+            <li data-contact-item><a href="join.html" data-contact-link data-contact="whatsapp">WhatsApp</a></li>
+            <li data-contact-fallback>Kanal kontak resmi belum diumumkan.</li>
+          </ul>
+          <address class="footer-address">
+            Blok Tajug, Desa Sudimampir,<br>
+            Kec. Balongan, Indramayu, Jawa Barat.
+          </address>
+        </div>
+      </div>
+
+      <p class="footer-wordmark" aria-hidden="true">TAJUG<span>.DL</span></p>
+
+      <div class="footer-bottom">
+        <p>© <span data-current-year>2026</span> Tajug Digital Lab · Vol. 01</p>
+        <p>Dibangun dengan HTML, CSS &amp; JavaScript murni.</p>
+        <a class="footer-top-link" href="#top">Kembali ke atas <svg class="footer-top-arrow" viewBox="0 0 12 14" width="11" height="13" aria-hidden="true" focusable="false"><path d="M6 13V1.5M1.5 6 6 1.5 10.5 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>

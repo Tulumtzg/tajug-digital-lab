@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning — Tajug Digital Lab</title>
+  <meta name="description" content="Bidang belajar Tajug Digital Lab: web development, software development, digital design dan multimedia, hardware dan networking, AI dan digital literacy, serta digital innovation.">
+  <meta name="theme-color" content="#10283D">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body id="top">
+
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+  <!-- ====================== HEADER & NAVIGASI ====================== -->
+  <header class="site-header" data-header>
+    <div class="wrap header-bar">
+      <a class="brand" href="index.html" aria-label="Tajug Digital Lab — Beranda">
+        <span class="brand-word">TAJUG<span class="brand-dl">.DL</span></span>
+        <span class="brand-meta">Learn. Experiment.<br>Create.</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Buka menu navigasi" data-nav-toggle>
+        <span class="nav-toggle-label" aria-hidden="true">Menu</span>
+        <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Navigasi utama" data-nav>
+        <ul class="nav-list">
+          <li><a href="index.html"><span class="nav-index" aria-hidden="true">01</span>Beranda</a></li>
+          <li><a href="about.html"><span class="nav-index" aria-hidden="true">02</span>Tentang</a></li>
+          <li><a href="learning.html" aria-current="page"><span class="nav-index" aria-hidden="true">03</span>Learning</a></li>
+          <li><a href="projects.html"><span class="nav-index" aria-hidden="true">04</span>Proyek</a></li>
+          <li><a href="knowledge.html"><span class="nav-index" aria-hidden="true">05</span>Knowledge</a></li>
+        </ul>
+        <div class="nav-foot">
+          <p class="nav-foot-note">Komunitas teknologi independen<br>Blok Tajug, Balongan, Indramayu.</p>
+          <a class="btn btn--light" href="join.html">Join the initiative <span class="btn-arrow" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
+        </div>
+      </nav>
+      <a class="btn btn--header" href="join.html">Join Us <span class="btn-arrow" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
+    </div>
+  </header>
+
+  <noscript>
+    <style>
+      .nav-toggle { display: none; }
+      .header-bar { flex-wrap: wrap; height: auto; padding-block: 0.75rem; }
+      .site-nav { position: static; width: 100%; opacity: 1; visibility: visible; pointer-events: auto; transform: none; background: transparent; color: var(--color-navy); padding: 0; }
+      .nav-list { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; border-top: 0; }
+      .nav-list a { border: 0; padding: 0.3rem 0; color: var(--color-charcoal); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
+      .nav-foot { display: none; }
+    </style>
+  </noscript>
+
+  <main id="main">
+
+    <!-- ====================== PAGE HEAD ====================== -->
+    <section class="page-head" aria-labelledby="page-title">
+      <div class="wrap">
+        <nav aria-label="Remah roti">
+          <ol class="breadcrumb">
+            <li><a href="index.html">Beranda</a></li>
+            <li aria-current="page">Learning</li>
+          </ol>
+        </nav>
+        <div class="page-head-grid">
+          <div class="page-head-copy" data-reveal>
+            <p class="kicker"><span class="kicker-num">03</span>Learning</p>
+            <h1 class="page-title" id="page-title">
+              Belajar dari
+              <span class="serif">rasa ingin tahu.</span>
+            </h1>
+            <p class="page-intro">
+              Enam bidang ini menjadi arah belajar Tajug Digital Lab. Semuanya masih dalam
+              tahap eksplorasi — buka setiap bidang untuk melihat apa yang ingin kami pelajari.
+            </p>
+          </div>
+          <p class="page-index" aria-hidden="true">03</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== 01 BIDANG BELAJAR (AKORDION) ====================== -->
+    <section class="section" id="bidang-belajar" aria-labelledby="fields-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <p class="kicker"><span class="kicker-num">01</span>Bidang belajar</p>
+          <h2 class="section-title" id="fields-title">Yang ingin kami pelajari <span class="serif">bersama.</span></h2>
+          <p class="section-note">
+            Klik atau tekan Enter pada setiap baris untuk membuka detail dan topik yang
+            ingin dipelajari. Tidak ada yang kami klaim sudah dikuasai.
+          </p>
+        </div>
+
+        <div class="accordion" data-accordion data-reveal>
+
+          <div class="accordion-item" id="web">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="panel-web" data-accordion-trigger>
+              <span class="accordion-index" aria-hidden="true">01</span>
+              <span class="accordion-heading">
+                <span class="accordion-title">Web Development</span>
+                <span class="accordion-kicker">Tahap eksplorasi · Bidang 01 dari 06</span>
+              </span>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-panel" id="panel-web">
+              <div class="accordion-panel-inner">
+                <p>
+                  Membangun halaman dan aplikasi web dari nol. Kami memulai dengan HTML, CSS,
+                  dan JavaScript murni agar dasar-dasarnya benar-benar dipahami sebelum
+                  menyentuh alat yang lebih besar.
+                </p>
+                <ul class="topic-list topic-list--two">
+                  <li>Struktur halaman bersemantik</li>
+                  <li>Desain responsif dan mobile-first</li>
+                  <li>Interaksi dasar dengan JavaScript</li>
+                  <li>Aksesibilitas web dasar</li>
+                </ul>
+                <p class="accordion-note">Status: tahap eksplorasi — situs ini menjadi media latihan pertama.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" id="software">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="panel-software" data-accordion-trigger>
+              <span class="accordion-index" aria-hidden="true">02</span>
+              <span class="accordion-heading">
+                <span class="accordion-title">Software Development</span>
+                <span class="accordion-kicker">Tahap eksplorasi · Bidang 02 dari 06</span>
+              </span>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-panel" id="panel-software">
+              <div class="accordion-panel-inner">
+                <p>
+                  Melatih cara berpikir terstruktur dalam menyusun program, mulai dari logika
+                  sederhana hingga kebiasaan menulis kode yang rapi dan mudah dirawat.
+                </p>
+                <ul class="topic-list topic-list--two">
+                  <li>Logika dan alur program</li>
+                  <li>Struktur data sederhana</li>
+                  <li>Membaca dan menulis kode yang jelas</li>
+                  <li>Dasar penggunaan Git</li>
+                </ul>
+                <p class="accordion-note">Status: tahap eksplorasi — belum ada proyek perangkat lunak yang dirilis.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" id="design">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="panel-design" data-accordion-trigger>
+              <span class="accordion-index" aria-hidden="true">03</span>
+              <span class="accordion-heading">
+                <span class="accordion-title">Digital Design &amp; Multimedia</span>
+                <span class="accordion-kicker">Tahap eksplorasi · Bidang 03 dari 06</span>
+              </span>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-panel" id="panel-design">
+              <div class="accordion-panel-inner">
+                <p>
+                  Belajar menyampaikan ide secara visual: menata antarmuka yang nyaman dibaca
+                  serta mengolah gambar, video, dan media digital sederhana.
+                </p>
+                <ul class="topic-list topic-list--two">
+                  <li>Prinsip tata letak dan tipografi</li>
+                  <li>Desain antarmuka yang sederhana</li>
+                  <li>Pengolahan gambar dan video dasar</li>
+                  <li>Dokumentasi visual kegiatan</li>
+                </ul>
+                <p class="accordion-note">Status: tahap eksplorasi — desain situs ini masih terus disempurnakan.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" id="hardware">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="panel-hardware" data-accordion-trigger>
+              <span class="accordion-index" aria-hidden="true">04</span>
+              <span class="accordion-heading">
+                <span class="accordion-title">Hardware &amp; Networking</span>
+                <span class="accordion-kicker">Tahap eksplorasi · Bidang 04 dari 06</span>
+              </span>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-panel" id="panel-hardware">
+              <div class="accordion-panel-inner">
+                <p>
+                  Memahami apa yang terjadi di balik layar: bagaimana perangkat bekerja dan
+                  bagaimana komputer serta jaringan saling terhubung. Kami belum memiliki
+                  perangkat lab khusus, jadi pembelajaran dimulai dari perangkat yang ada.
+                </p>
+                <ul class="topic-list topic-list--two">
+                  <li>Pengenalan komponen komputer</li>
+                  <li>Konsep dasar jaringan dan internet</li>
+                  <li>Keamanan digital harian</li>
+                  <li>Perawatan perangkat sederhana</li>
+                </ul>
+                <p class="accordion-note">Status: tahap eksplorasi — tanpa laboratorium fisik.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" id="ai">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="panel-ai" data-accordion-trigger>
+              <span class="accordion-index" aria-hidden="true">05</span>
+              <span class="accordion-heading">
+                <span class="accordion-title">AI &amp; Digital Literacy</span>
+                <span class="accordion-kicker">Tahap eksplorasi · Bidang 05 dari 06</span>
+              </span>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-panel" id="panel-ai">
+              <div class="accordion-panel-inner">
+                <p>
+                  Memanfaatkan kecerdasan artifisial dan teknologi digital secara bijak:
+                  memahami cara kerjanya, batasannya, dan cara memakainya secara bertanggung
+                  jawab.
+                </p>
+                <ul class="topic-list topic-list--two">
+                  <li>Konsep dasar kecerdasan artifisial</li>
+                  <li>Memakai alat AI secara kritis</li>
+                  <li>Memeriksa keandalan informasi digital</li>
+                  <li>Etika berteknologi</li>
+                </ul>
+                <p class="accordion-note">Status: tahap eksplorasi — belum ada panduan yang dipublikasikan.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" id="innovation">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="panel-innovation" data-accordion-trigger>
+              <span class="accordion-index" aria-hidden="true">06</span>
+              <span class="accordion-heading">
+                <span class="accordion-title">Digital Innovation</span>
+                <span class="accordion-kicker">Tahap eksplorasi · Bidang 06 dari 06</span>
+              </span>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-panel" id="panel-innovation">
+              <div class="accordion-panel-inner">
+                <p>
+                  Menghubungkan kemampuan teknis dengan kebutuhan nyata di sekitar: mencoba
+                  mengubah persoalan sehari-hari menjadi ide solusi digital yang sederhana,
+                  lalu mengujinya.
+                </p>
+                <ul class="topic-list topic-list--two">
+                  <li>Mengamati masalah di lingkungan sekitar</li>
+                  <li>Menyusun ide solusi sederhana</li>
+                  <li>Menguji dan menyempurnakan ide</li>
+                  <li>Berbagi hasil eksperimen</li>
+                </ul>
+                <p class="accordion-note">Status: tahap eksplorasi — eksperimen pertama belum dimulai.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== 02 PENDEKATAN ====================== -->
+    <section class="section section--teal" id="pendekatan" aria-labelledby="approach-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <p class="kicker"><span class="kicker-num">02</span>Pendekatan</p>
+          <h2 class="section-title" id="approach-title">Bagaimana kami <span class="serif">belajar.</span></h2>
+          <p class="section-note">
+            Tiga kebiasaan sederhana yang kami coba jaga di setiap bidang.
+          </p>
+        </div>
+
+        <ol class="step-grid" role="list" data-reveal>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">01</span>
+            <h3 class="step-title">Mulai dari dasar</h3>
+            <p class="step-text">
+              Kami memahami konsep dasar sebelum memakai alat yang lebih canggih, agar tidak
+              sekadar bisa memakai, tetapi juga mengerti.
+            </p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">02</span>
+            <h3 class="step-title">Belajar sambil membuat</h3>
+            <p class="step-text">
+              Setiap materi diikuti dengan latihan atau eksperimen kecil, karena memahami
+              teknologi paling efektif dengan mencobanya langsung.
+            </p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">03</span>
+            <h3 class="step-title">Catat dan bagikan</h3>
+            <p class="step-text">
+              Apa yang kami pelajari ditulis ulang dengan bahasa sendiri sebagai catatan,
+              termasuk ketika ada yang gagal.
+            </p>
+          </li>
+        </ol>
+
+        <p class="journal-more" data-reveal>
+          <a class="text-link" href="knowledge.html">Lihat dokumentasi belajar <span class="text-link-arrow" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 14 12" width="13" height="11" aria-hidden="true" focusable="false"><path d="M1 6h11.5M8 1.5 12.5 6 8 10.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ====================== CTA ====================== -->
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div class="wrap cta-grid">
+        <div class="cta-copy" data-reveal>
+          <p class="kicker">Join the initiative</p>
+          <h2 class="cta-title" id="cta-title">Belajar lebih menyenangkan <span class="serif">jika bersama.</span></h2>
+          <p class="cta-note">
+            Tidak perlu menguasai salah satu bidang di atas. Kalau kamu punya rasa ingin
+            tahu, kita bisa mulai dari dasar bersama-sama.
+          </p>
+        </div>
+        <div class="cta-actions" data-reveal>
+          <a class="btn" href="join.html">Belajar bersama kami <span class="btn-arrow" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====================== FOOTER EDITORIAL ====================== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <p class="kicker">Tajug Digital Lab</p>
+          <p class="footer-statement">
+            Ruang belajar dan bereksperimen teknologi yang tumbuh dari Blok Tajug —
+            kecil, terbuka, dan masih di tahap awal.
+          </p>
+          <p class="footer-tagline">Learn. Experiment. Create.</p>
+        </div>
+
+        <nav class="footer-col" aria-label="Navigasi footer">
+          <h2 class="footer-title">Halaman</h2>
+          <ul class="footer-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="about.html">Tentang</a></li>
+            <li><a href="learning.html">Learning</a></li>
+            <li><a href="projects.html">Proyek</a></li>
+            <li><a href="knowledge.html">Knowledge</a></li>
+            <li><a href="join.html">Join Us</a></li>
+          </ul>
+        </nav>
+
+        <div class="footer-col">
+          <h2 class="footer-title">Kontak &amp; Lokasi</h2>
+          <ul class="footer-links">
+            <li data-contact-item><a href="join.html" data-contact-link data-contact="email">Email</a></li>
+            <li data-contact-item><a href="join.html" data-contact-link data-contact="instagram">Instagram</a></li>
+            <li data-contact-item><a href="join.html" data-contact-link data-contact="whatsapp">WhatsApp</a></li>
+            <li data-contact-fallback>Kanal kontak resmi belum diumumkan.</li>
+          </ul>
+          <address class="footer-address">
+            Blok Tajug, Desa Sudimampir,<br>
+            Kec. Balongan, Indramayu, Jawa Barat.
+          </address>
+        </div>
+      </div>
+
+      <p class="footer-wordmark" aria-hidden="true">TAJUG<span>.DL</span></p>
+
+      <div class="footer-bottom">
+        <p>© <span data-current-year>2026</span> Tajug Digital Lab · Vol. 01</p>
+        <p>Dibangun dengan HTML, CSS &amp; JavaScript murni.</p>
+        <a class="footer-top-link" href="#top">Kembali ke atas <svg class="footer-top-arrow" viewBox="0 0 12 14" width="11" height="13" aria-hidden="true" focusable="false"><path d="M6 13V1.5M1.5 6 6 1.5 10.5 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
