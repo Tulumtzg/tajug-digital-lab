@@ -120,20 +120,29 @@
             <div class="editor-panels">
               <div class="editor-panel" id="editor-panel-html" role="tabpanel" aria-labelledby="editor-tab-html" data-editor-panel="html">
                 <div class="editor-gutter" aria-hidden="true" data-editor-gutter="html">1</div>
-                <label class="visually-hidden" for="editor-html">Kode HTML</label>
-                <textarea class="code-editor" id="editor-html" data-editor="html" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="playground-hint">&lt;h1&gt;Halo Dunia&lt;/h1&gt;&lt;p&gt;Aku sedang belajar membuat website.&lt;/p&gt;</textarea>
+                <div class="editor-surface">
+                  <pre class="editor-highlight" aria-hidden="true"><code class="language-html" data-editor-highlight="html"></code></pre>
+                  <label class="visually-hidden" for="editor-html">Kode HTML</label>
+                  <textarea class="code-editor" id="editor-html" data-editor="html" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="playground-hint">&lt;h1&gt;Halo Dunia&lt;/h1&gt;&lt;p&gt;Aku sedang belajar membuat website.&lt;/p&gt;</textarea>
+                </div>
               </div>
 
               <div class="editor-panel" id="editor-panel-css" role="tabpanel" aria-labelledby="editor-tab-css" data-editor-panel="css" hidden>
                 <div class="editor-gutter" aria-hidden="true" data-editor-gutter="css">1</div>
-                <label class="visually-hidden" for="editor-css">Kode CSS</label>
-                <textarea class="code-editor" id="editor-css" data-editor="css" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="playground-hint">h1 { color: teal; }</textarea>
+                <div class="editor-surface">
+                  <pre class="editor-highlight" aria-hidden="true"><code class="language-css" data-editor-highlight="css"></code></pre>
+                  <label class="visually-hidden" for="editor-css">Kode CSS</label>
+                  <textarea class="code-editor" id="editor-css" data-editor="css" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="playground-hint">h1 { color: teal; }</textarea>
+                </div>
               </div>
 
               <div class="editor-panel" id="editor-panel-js" role="tabpanel" aria-labelledby="editor-tab-js" data-editor-panel="js" hidden>
                 <div class="editor-gutter" aria-hidden="true" data-editor-gutter="js">1</div>
-                <label class="visually-hidden" for="editor-js">Kode JavaScript</label>
-                <textarea class="code-editor" id="editor-js" data-editor="js" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="playground-hint">document.querySelector('h1').textContent = 'Aku berhasil menjalankan JavaScript!';</textarea>
+                <div class="editor-surface">
+                  <pre class="editor-highlight" aria-hidden="true"><code class="language-javascript" data-editor-highlight="js"></code></pre>
+                  <label class="visually-hidden" for="editor-js">Kode JavaScript</label>
+                  <textarea class="code-editor" id="editor-js" data-editor="js" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="playground-hint">document.querySelector('h1').textContent = 'Aku berhasil menjalankan JavaScript!';</textarea>
+                </div>
               </div>
             </div>
 
@@ -155,10 +164,26 @@
               <iframe class="preview-frame" title="Pratinjau hasil kode HTML, CSS, dan JavaScript" sandbox="allow-scripts" referrerpolicy="no-referrer" data-playground-preview></iframe>
             </div>
             <p class="preview-status" role="status" aria-live="polite" data-preview-status>Pratinjau membutuhkan JavaScript.</p>
+
+            <section class="console-panel" aria-labelledby="console-title" data-console>
+              <div class="console-bar">
+                <p class="console-title" id="console-title"><span class="console-mark" aria-hidden="true"></span>Console</p>
+                <div class="console-bar-tools">
+                  <span class="console-indicator" data-console-indicator data-state="idle">
+                    <span class="console-dot" aria-hidden="true"></span>
+                    <span data-console-indicator-label>Menunggu dijalankan</span>
+                  </span>
+                  <button class="console-clear" type="button" data-console-clear>Clear</button>
+                </div>
+              </div>
+              <div class="console-output" data-console-output role="log" aria-live="polite" aria-relevant="additions" aria-label="Keluaran console" tabindex="0">
+                <p class="console-empty" data-console-empty>Belum ada keluaran. Tulis console.log() di tab JavaScript lalu tekan Run.</p>
+              </div>
+            </section>
           </div>
 
           <p class="playground-workbench-note" id="playground-hint">
-            Semua kode berjalan di dalam iframe terisolasi di browser Anda dan tidak dikirim ke server. Tekan Ctrl/Cmd + Enter untuk menjalankan ulang.
+            Semua kode berjalan di dalam iframe terisolasi di browser Anda dan tidak dikirim ke server. Keluaran console.log() tampil di panel Console. Tekan Ctrl/Cmd + Enter untuk menjalankan ulang.
           </p>
         </div>
 

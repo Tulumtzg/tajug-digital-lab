@@ -20,7 +20,7 @@
    16. Footer editorial
    17. Pelengkap komponen (label menu, wadah panel timeline, legenda, tautan lanjutan)
    18. Animasi & reduced motion
-   19. Code Playground (editor kode, live preview, materi dasar)
+   19. Code Playground (editor kode, syntax highlighting, live preview, console, materi dasar)
    ========================================================================== */
 
 
@@ -3360,7 +3360,10 @@ textarea.form-control {
 
 .editor-gutter {
   overflow: hidden;
-  padding: 0.95rem 0.55rem 0.95rem 0;
+  /* Padding bawah ekstra memberi ruang scroll agar gutter tetap bisa
+     mengikuti textarea sampai baris terakhir (termasuk saat ada scrollbar
+     horizontal di textarea). */
+  padding: 0.95rem 0.55rem 2.5rem 0;
   border-right: 1px solid rgba(215, 232, 233, 0.16);
   background: #0c2235;
   color: rgba(215, 232, 233, 0.45);
@@ -3374,40 +3377,139 @@ textarea.form-control {
   pointer-events: none;
 }
 
-.code-editor {
+/* Permukaan editor: lapisan highlight di belakang textarea transparan.
+   Kedua lapisan wajib memakai font, padding, dan line-height identik agar
+   posisi kursor, seleksi, dan scroll tetap sejajar. */
+.editor-surface {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.code-editor,
+.editor-highlight {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  min-width: 0;
-  max-width: 100%;
   height: 100%;
+  box-sizing: border-box;
   margin: 0;
   padding: 0.95rem 1rem 0.95rem 0.85rem;
   border: 0;
   border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 400;
+  font-variant-ligatures: none;
+  line-height: 1.65;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-indent: 0;
+  tab-size: 2;
+  -moz-tab-size: 2;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.editor-highlight {
+  display: none;
+  z-index: 0;
+  overflow: hidden;
+  /* Padding bawah ekstra memberi ruang scroll mirror sedikit lebih besar
+     dari textarea, sehingga scrollTop selalu bisa disamakan sampai ujung. */
+  padding-bottom: 2.25rem;
+  background: transparent;
+  color: var(--color-paper);
+  text-align: left;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  scrollbar-width: none;
+}
+
+.editor-highlight code {
+  display: block;
+  /* width: max-content membuat kotak kode selebar baris terpanjang; padding
+     kanan di dalamnya ikut memperluas area scroll horizontal mirror sehingga
+     scrollLeft mirror selalu bisa menyamai textarea (yang punya scrollbar). */
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 5rem 0 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  tab-size: inherit;
+  white-space: inherit;
+}
+
+.code-editor {
+  z-index: 1;
   outline: 0;
   background: transparent;
   color: var(--color-paper);
   caret-color: var(--color-teal);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 400;
-  line-height: 1.65;
-  tab-size: 2;
-  -moz-tab-size: 2;
-  white-space: pre;
   overflow: auto;
   resize: none;
   -webkit-overflow-scrolling: touch;
 }
 
-.code-editor::placeholder {
+/* Overlay hanya aktif saat JavaScript terpasang (class .js di <html>).
+   Tanpa JavaScript textarea tetap terlihatnormal. */
+.js .editor-highlight {
+  display: block;
+}
+
+.js .code-editor {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--color-teal);
+}
+
+.code-editor::placeholder,
+.js .code-editor::placeholder {
   color: rgba(215, 232, 233, 0.42);
+  -webkit-text-fill-color: rgba(215, 232, 233, 0.42);
+  opacity: 1;
 }
 
 .code-editor::selection {
   background: var(--color-teal);
   color: var(--color-navy);
 }
+
+.js .code-editor::selection {
+  background: rgba(215, 232, 233, 0.28);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Warna token syntax highlighting: kontras di atas navy, tanpa mengubah
+   font-weight/style agar lebar karakter tetap sama dengan textarea. */
+.editor-highlight .tok-comment { color: #7c97ab; }
+.editor-highlight .tok-tag { color: #8fd3d6; }
+.editor-highlight .tok-meta,
+.editor-highlight .tok-doctype { color: #f2a7c3; }
+.editor-highlight .tok-attr { color: #e8c987; }
+.editor-highlight .tok-string { color: #a8ddb5; }
+.editor-highlight .tok-keyword { color: #f2a7c3; }
+.editor-highlight .tok-boolean { color: #f5a97f; }
+.editor-highlight .tok-number { color: #f0cf8e; }
+.editor-highlight .tok-function { color: #c9b8ff; }
+.editor-highlight .tok-builtin { color: #9cc9ff; }
+.editor-highlight .tok-property { color: #8fd3d6; }
+.editor-highlight .tok-selector { color: #e8c987; }
+.editor-highlight .tok-atrule { color: #f2a7c3; }
+.editor-highlight .tok-operator,
+.editor-highlight .tok-punct { color: #a9becf; }
+.editor-highlight .tok-regex { color: #f5a97f; }
+.editor-highlight .tok-variable { color: #b7e6e8; }
 
 .editor-statusbar {
   display: flex;
@@ -3542,6 +3644,209 @@ textarea.form-control {
   line-height: 1.6;
 }
 
+/* Panel Console: menyatu dengan bahasa visual editor (navy, monospace,
+   aksen teal) dan menggulir sendiri di bawah Live Preview. */
+.console-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-top: 1px solid var(--color-navy);
+  background: var(--color-navy);
+  color: var(--color-paper);
+}
+
+.console-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  min-height: 2.9rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.85rem;
+  border-bottom: 1px solid rgba(215, 232, 233, 0.14);
+  background: #0c2235;
+}
+
+.console-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--color-paper);
+}
+
+.console-mark {
+  flex-shrink: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--color-teal);
+}
+
+.console-bar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem 0.65rem;
+  min-width: 0;
+}
+
+.console-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  color: rgba(215, 232, 233, 0.78);
+}
+
+.console-dot {
+  flex-shrink: 0;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: rgba(215, 232, 233, 0.42);
+}
+
+.console-indicator[data-state="running"] .console-dot { background: #9cc9ff; }
+.console-indicator[data-state="active"] .console-dot { background: #8fd3d6; }
+.console-indicator[data-state="warn"] .console-dot { background: #f0cf8e; }
+.console-indicator[data-state="error"] .console-dot { background: #ff9b8a; }
+
+.console-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid rgba(215, 232, 233, 0.55);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.console-clear:hover {
+  background: var(--color-teal);
+  border-color: var(--color-teal);
+  color: var(--color-navy);
+}
+
+.console-clear:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+.console-output {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  height: 9.5rem;
+  padding: 0.6rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(215, 232, 233, 0.35) transparent;
+  background: var(--color-navy);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.55;
+}
+
+.console-output:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: -2px;
+}
+
+.console-empty {
+  margin: 0;
+  padding: 0.65rem 0.3rem;
+  color: rgba(215, 232, 233, 0.62);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+
+.console-entry {
+  display: grid;
+  grid-template-columns: 4.9rem minmax(0, 1fr);
+  gap: 0.1rem 0.65rem;
+  align-items: start;
+  min-width: 0;
+  padding: 0.45rem 0.65rem 0.45rem 0.55rem;
+  border-left: 3px solid rgba(143, 211, 214, 0.7);
+  background: rgba(215, 232, 233, 0.05);
+}
+
+.console-entry-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.console-entry-type {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #8fd3d6;
+}
+
+.console-entry-time {
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+  color: rgba(215, 232, 233, 0.58);
+  font-variant-numeric: tabular-nums;
+}
+
+.console-entry-text {
+  min-width: 0;
+  color: var(--color-paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.console-entry--info {
+  border-left-color: #9cc9ff;
+  background: rgba(156, 201, 255, 0.08);
+}
+
+.console-entry--info .console-entry-type { color: #9cc9ff; }
+
+.console-entry--warn {
+  border-left-color: #f0cf8e;
+  background: rgba(240, 207, 142, 0.09);
+}
+
+.console-entry--warn .console-entry-type { color: #f0cf8e; }
+
+.console-entry--error {
+  border-left-color: #ff9b8a;
+  background: rgba(255, 155, 138, 0.12);
+}
+
+.console-entry--error .console-entry-type { color: #ff9b8a; }
+
 /* Mode perbesar: panel pratinjau menutupi layar, scroll halaman dikunci.
    Transform/transisi reveal pada workbench dinetralkan agar position: fixed
    benar-benar relatif ke viewport (transform pada leluhur akan menjadi
@@ -3585,6 +3890,19 @@ textarea.form-control {
 .playground-workbench.is-preview-expanded .preview-status {
   padding-inline: clamp(1rem, 4vw, 2.5rem);
   border-top-color: var(--line-strong);
+}
+
+.playground-workbench.is-preview-expanded .console-panel {
+  flex: 0 0 auto;
+}
+
+.playground-workbench.is-preview-expanded .console-bar {
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+.playground-workbench.is-preview-expanded .console-output {
+  height: clamp(5.5rem, 22vh, 11rem);
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
 }
 
 html.playground-preview-open,
@@ -3859,6 +4177,10 @@ html.playground-preview-open body {
     min-height: 22rem;
   }
 
+  .console-output {
+    height: 8.5rem;
+  }
+
   .learning-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -3905,6 +4227,11 @@ html.playground-preview-open body {
 
   .playground-editor-pane {
     border-right: 1px solid var(--color-navy);
+    /* Ukuran intrinsik kolom editor diabaikan saat grid menentukan tinggi
+       baris; tinggi baris ditentukan kolom pratinjau + Console, lalu editor
+       mengisi penuh tinggi tersebut. Tanpa ini kode panjang bisa memanjangkan
+       panel editor dan merusak kesejajaran kolom. */
+    contain: size;
   }
 
   .playground-preview-pane {
@@ -3920,6 +4247,18 @@ html.playground-preview-open body {
 
   .preview-frame {
     height: auto;
+  }
+
+  /* Kolom kanan kini lebih tinggi karena ada Console: editor ikut memanjang
+     agar kedua kolom workbench tetap sejajar dan rapi. */
+  .playground-editor-pane .editor-panels {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .playground-editor-pane .editor-panel {
+    height: 100%;
+    min-height: 25rem;
   }
 
   .playground-workbench-note {
