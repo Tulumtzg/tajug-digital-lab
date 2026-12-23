@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">Tajug Digital Lab</title><desc id="desc">Logo Tajug Digital Lab: bulan sabit di atas atap tajug, simbol kode, orbit digital, dan tagline Learn Experiment Create.</desc>
+<defs><linearGradient id="orbit" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0878E8"/><stop offset=".55" stop-color="#09B9D5"/><stop offset="1" stop-color="#16D6B1"/></linearGradient><linearGradient id="digital" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#0878E8"/><stop offset="1" stop-color="#13CBAF"/></linearGradient></defs>
+<g transform="translate(20 12)">
+<path d="M172 58a44 44 0 1 0 52 52 39 39 0 0 1-52-52Z" fill="#F4B928"/>
+<path d="M194 120v18" stroke="#10283D" stroke-width="10" stroke-linecap="round"/>
+<path d="M34 226Q112 197 194 130Q276 197 354 226" fill="none" stroke="#10283D" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M62 230v104m264-104v104M45 336q149-63 298 0" fill="none" stroke="#10283D" stroke-width="19" stroke-linecap="round"/>
+<path d="m128 230-43 34 43 34M260 230l43 34-43 34M224 218l-35 94" fill="none" stroke="url(#digital)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 326C103 377 302 266 370 155c23-38 4-63-31-61" fill="none" stroke="url(#orbit)" stroke-width="23" stroke-linecap="round"/>
+<g fill="#10BFD0"><rect x="300" y="340" width="17" height="17"/><rect x="326" y="318" width="22" height="22"/><rect x="354" y="341" width="14" height="14"/></g>
+</g>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="800">
+<text x="420" y="152" font-size="112" fill="#10283D" letter-spacing="-5">Tajug</text>
+<text x="412" y="264" font-size="112" letter-spacing="-5"><tspan fill="#0878E8">Digital</tspan><tspan dx="18" fill="#12BFA8">Lab</tspan></text>
+</g>
+<path d="M420 298h74" stroke="#A8B5BE" stroke-width="3"/>
+<text x="514" y="309" font-family="Arial,Helvetica,sans-serif" font-size="28" letter-spacing="8" fill="#526575">LEARN <tspan fill="#12BFA8">•</tspan> EXPERIMENT <tspan fill="#12BFA8">•</tspan> CREATE</text>
+</svg>

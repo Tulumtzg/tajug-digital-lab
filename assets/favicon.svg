@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tajug Digital Lab">
-  <rect width="64" height="64" rx="12" fill="#10283D"/>
-  <path d="M14 20h36v8H37v22h-10V28H14z" fill="#D7E8E9"/>
-  <circle cx="46" cy="44" r="5" fill="#F4F5F2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect width="64" height="64" rx="13" fill="#10283D"/>
+<path d="M29 5a13 13 0 1 0 17 17A12 12 0 0 1 29 5Z" fill="#F4B928"/>
+<path d="M8 35Q32 17 56 35M13 36v18m38-18v18M10 55q22-11 44 0" fill="none" stroke="#F4F5F2" stroke-width="4" stroke-linecap="round"/>
+<path d="m24 36-7 6 7 6m16-12 7 6-7 6m-4-17-7 23" fill="none" stroke="#12CBAF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -477,44 +477,22 @@ button, input, select, textarea {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
   text-decoration: none;
-  color: var(--color-navy);
   flex-shrink: 0;
 }
 
-.brand-word {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.3rem;
-  letter-spacing: -0.05em;
-  line-height: 1;
+/* Logo sementara Tajug Digital Lab (paket tajug-logo-kit): SVG transparan
+   dengan bulan sabit, atap tajug, simbol kode, dan tagline. */
+.brand-logo {
+  display: block;
+  width: clamp(148px, 17vw, 214px);
+  height: auto;
+  max-height: 64px;
+  object-fit: contain;
 }
 
-/* Blok ".DL" diberi sorot teal sebagai penanda identitas */
-.brand-dl {
-  background: var(--color-teal);
-  padding: 0 0.12em 0.04em;
-}
-
-.brand-meta {
-  display: none;
-  padding-left: 0.8rem;
-  border-left: 1px solid var(--line-strong);
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.11em;
-  line-height: 1.5;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* Meta brand baru tampil di >=1200px (75em) agar tujuh tautan navigasi
-   tetap lega di lebar desktop menengah (900-1199px). */
-@media (min-width: 75em) {
-  .brand-meta {
-    display: block;
-  }
+@media (max-width: 38em) {
+  .brand-logo { width: 148px; max-height: 52px; }
 }
 
 /* Tombol menu mobile: garis dua yang berubah menjadi tanda silang */
