@@ -11,6 +11,7 @@
    07. Timeline interaktif (tab + keyboard + tombol sebelumnya/berikutnya)
    08. Tautan kontak dari js/config.js
    09. Formulir minat: validasi inline, penghitung karakter, draf surel
+   10. Code Playground (hanya aktif di playground.html)
 
    Prinsip: progressive enhancement. Tanpa JavaScript, konten tetap tampil
    dan semua tautan antarhalaman tetap berfungsi. Semua panel yang bisa
@@ -784,6 +785,386 @@
   }
 
   /* ------------------------------------------------------------------------
+     10. Code Playground
+     Tiga textarea (HTML, CSS, JavaScript) dengan tab ARIA, gutter nomor
+     baris, dan pratinjau iframe. Kode pengguna TIDAK pernah dieksekusi di
+     halaman utama: semuanya dirakit menjadi dokumen srcdoc di dalam iframe
+     sandbox="allow-scripts" (tanpa allow-same-origin) dan tidak dikirim ke
+     server. Galat JavaScript ditangkap penjaga di dalam iframe agar tampil
+     sebagai pesan di pratinjau, bukan menghentikan situs.
+     ------------------------------------------------------------------------ */
+  function initPlayground() {
+    var root = document.querySelector("[data-playground]");
+
+    if (!root) {
+      return;
+    }
+
+    var SAMPLE = {
+      html: "<h1>Halo Dunia</h1><p>Aku sedang belajar membuat website.</p>",
+      css: "h1 { color: teal; }",
+      js: "document.querySelector('h1').textContent = 'Aku berhasil menjalankan JavaScript!';"
+    };
+
+    /* Penjaga galat yang ditempel di <head> dokumen pratinjau. */
+    var ERROR_GUARD = [
+      "<script>",
+      "(function () {",
+      "  var panel = null;",
+      "  function show(message) {",
+      "    try {",
+      "      if (!panel) {",
+      "        panel = document.createElement('pre');",
+      "        panel.setAttribute('role', 'alert');",
+      "        panel.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;margin:0;padding:10px 12px;max-height:50%;overflow:auto;background:#8a2e1c;color:#ffffff;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;text-align:left;';",
+      "        (document.body || document.documentElement).appendChild(panel);",
+      "      }",
+      "      panel.textContent = 'Kesalahan JavaScript: ' + message;",
+      "    } catch (ignore) {}",
+      "  }",
+      "  window.addEventListener('error', function (event) {",
+      "    var message = event && event.message ? event.message : 'Terjadi kesalahan saat menjalankan kode.';",
+      "    show(message);",
+      "  });",
+      "  window.addEventListener('unhandledrejection', function (event) {",
+      "    var reason = event ? event.reason : '';",
+      "    var message = reason && reason.message ? reason.message : String(reason || 'Promise ditolak.');",
+      "    show(message);",
+      "  });",
+      "  window.addEventListener('keydown', function (event) {",
+      "    if (event.key === 'Escape' || event.key === 'Esc') {",
+      "      try { parent.postMessage('tdl-playground-escape', '*'); } catch (ignore) {}",
+      "    }",
+      "  });",
+      "})();",
+      "</scr" + "ipt>"
+    ].join("\n");
+
+    var workbench = root.querySelector(".playground-workbench");
+    var previewPane = root.querySelector(".playground-preview-pane");
+    var previewFrame = root.querySelector("[data-playground-preview]");
+    var statusElement = root.querySelector("[data-preview-status]");
+    var positionElement = root.querySelector("[data-editor-position]");
+    var runButton = root.querySelector("[data-playground-run]");
+    var resetButton = root.querySelector("[data-playground-reset]");
+    var expandButton = root.querySelector("[data-playground-expand]");
+    var expandLabel = root.querySelector("[data-playground-expand-label]");
+
+    var tabs = qsa("[data-editor-tab]", root);
+    var panels = qsa("[data-editor-panel]", root);
+    var editors = {};
+    var gutters = {};
+
+    qsa("[data-editor]", root).forEach(function (editor) {
+      var key = editor.getAttribute("data-editor");
+      editors[key] = editor;
+      var gutter = root.querySelector('[data-editor-gutter="' + key + '"]');
+      if (gutter) {
+        gutters[key] = gutter;
+      }
+    });
+
+    if (!editors.html || !editors.css || !editors.js || !previewFrame) {
+      return;
+    }
+
+    var activeKey = "html";
+    var isExpanded = false;
+    var lastRunValues = null;
+
+    function escapeClosingTag(source, tagName) {
+      return String(source).replace(new RegExp("</" + tagName, "gi"), "<\\/" + tagName);
+    }
+
+    function buildPreviewDocument(html, css, js) {
+      var safeCss = escapeClosingTag(css, "style");
+      var safeJs = escapeClosingTag(js, "script");
+
+      return [
+        "<!DOCTYPE html>",
+        '<html lang="id">',
+        "<head>",
+        '<meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        ERROR_GUARD,
+        "<style>",
+        safeCss,
+        "</style>",
+        "</head>",
+        "<body>",
+        html,
+        "<script>",
+        safeJs,
+        "</scr" + "ipt>",
+        "</body>",
+        "</html>"
+      ].join("\n");
+    }
+
+    function setStatus(message, state) {
+      if (!statusElement) {
+        return;
+      }
+      if (statusElement.textContent !== message) {
+        statusElement.textContent = message;
+      }
+      statusElement.setAttribute("data-state", state || "ready");
+    }
+
+    function countLines(value) {
+      return String(value).split(/\r\n|\r|\n/).length;
+    }
+
+    function updateGutter(key) {
+      var editor = editors[key];
+      var gutter = gutters[key];
+
+      if (!editor || !gutter) {
+        return;
+      }
+
+      var total = countLines(editor.value);
+      var numbers = [];
+
+      for (var line = 1; line <= total; line += 1) {
+        numbers.push(line);
+      }
+
+      gutter.textContent = numbers.join("\n");
+      gutter.scrollTop = editor.scrollTop;
+    }
+
+    function syncGutterScroll(key) {
+      if (gutters[key] && editors[key]) {
+        gutters[key].scrollTop = editors[key].scrollTop;
+      }
+    }
+
+    function updateCursorPosition(key) {
+      var editor = editors[key];
+
+      if (!editor || !positionElement) {
+        return;
+      }
+
+      var beforeCursor = editor.value.slice(0, editor.selectionStart || 0);
+      var lines = beforeCursor.split("\n");
+      var line = lines.length;
+      var column = lines[lines.length - 1].length + 1;
+
+      positionElement.textContent = "Baris " + line + ", Kolom " + column;
+    }
+
+    function isDirty() {
+      return (
+        !!lastRunValues &&
+        (editors.html.value !== lastRunValues.html ||
+          editors.css.value !== lastRunValues.css ||
+          editors.js.value !== lastRunValues.js)
+      );
+    }
+
+    function markDirty() {
+      if (isDirty()) {
+        setStatus("Kode berubah — tekan Run untuk memperbarui pratinjau.", "dirty");
+      }
+    }
+
+    function runPreview(message) {
+      var values = {
+        html: editors.html.value,
+        css: editors.css.value,
+        js: editors.js.value
+      };
+
+      lastRunValues = values;
+      previewFrame.srcdoc = buildPreviewDocument(values.html, values.css, values.js);
+      setStatus(message || "Kode dijalankan di pratinjau.", "ready");
+    }
+
+    function setActiveTab(key, shouldFocus) {
+      if (!editors[key]) {
+        return;
+      }
+
+      activeKey = key;
+
+      tabs.forEach(function (tab) {
+        var isSelected = tab.getAttribute("data-editor-tab") === key;
+        tab.setAttribute("aria-selected", isSelected ? "true" : "false");
+        tab.setAttribute("tabindex", isSelected ? "0" : "-1");
+        tab.classList.toggle("is-active", isSelected);
+        if (isSelected && shouldFocus) {
+          tab.focus();
+        }
+      });
+
+      panels.forEach(function (panel) {
+        panel.hidden = panel.getAttribute("data-editor-panel") !== key;
+      });
+
+      updateGutter(key);
+      syncGutterScroll(key);
+      updateCursorPosition(key);
+    }
+
+    function resetPlayground() {
+      editors.html.value = SAMPLE.html;
+      editors.css.value = SAMPLE.css;
+      editors.js.value = SAMPLE.js;
+
+      ["html", "css", "js"].forEach(function (key) {
+        var editor = editors[key];
+        editor.scrollTop = 0;
+        editor.scrollLeft = 0;
+
+        if (typeof editor.setSelectionRange === "function") {
+          try {
+            editor.setSelectionRange(0, 0);
+          } catch (ignore) {}
+        }
+
+        updateGutter(key);
+      });
+
+      setActiveTab("html", false);
+      setExpanded(false);
+      runPreview("Contoh awal dipulihkan dan dijalankan.");
+    }
+
+    function setExpanded(nextState) {
+      if (!expandButton || !workbench) {
+        return;
+      }
+
+      isExpanded = !!nextState;
+      workbench.classList.toggle("is-preview-expanded", isExpanded);
+      document.documentElement.classList.toggle("playground-preview-open", isExpanded);
+      expandButton.setAttribute("aria-pressed", isExpanded ? "true" : "false");
+      expandButton.setAttribute(
+        "aria-label",
+        isExpanded ? "Perkecil panel pratinjau" : "Perbesar panel pratinjau"
+      );
+
+      if (expandLabel) {
+        expandLabel.textContent = isExpanded ? "Perkecil" : "Perbesar";
+      }
+    }
+
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () {
+        setActiveTab(tab.getAttribute("data-editor-tab"), false);
+      });
+
+      tab.addEventListener("keydown", function (event) {
+        var nextIndex = null;
+
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+          nextIndex = (index + 1) % tabs.length;
+        } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+          nextIndex = (index - 1 + tabs.length) % tabs.length;
+        } else if (event.key === "Home") {
+          nextIndex = 0;
+        } else if (event.key === "End") {
+          nextIndex = tabs.length - 1;
+        }
+
+        if (nextIndex !== null) {
+          event.preventDefault();
+          setActiveTab(tabs[nextIndex].getAttribute("data-editor-tab"), true);
+        }
+      });
+    });
+
+    Object.keys(editors).forEach(function (key) {
+      var editor = editors[key];
+
+      updateGutter(key);
+
+      editor.addEventListener("input", function () {
+        updateGutter(key);
+        if (key === activeKey) {
+          updateCursorPosition(key);
+        }
+        markDirty();
+      });
+
+      editor.addEventListener(
+        "scroll",
+        function () {
+          syncGutterScroll(key);
+        },
+        { passive: true }
+      );
+
+      ["click", "keyup", "select", "focus"].forEach(function (eventName) {
+        editor.addEventListener(eventName, function () {
+          if (key === activeKey) {
+            updateCursorPosition(key);
+          }
+        });
+      });
+
+      editor.addEventListener("keydown", function (event) {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          runPreview();
+        }
+      });
+    });
+
+    if (runButton) {
+      runButton.addEventListener("click", function () {
+        runPreview();
+      });
+    }
+
+    if (resetButton) {
+      resetButton.addEventListener("click", resetPlayground);
+    }
+
+    if (expandButton) {
+      expandButton.addEventListener("click", function () {
+        setExpanded(!isExpanded);
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && isExpanded) {
+          setExpanded(false);
+          expandButton.focus();
+        }
+      });
+
+      /* Saat pratinjau layar penuh, fokus dijaga di dalam panel pratinjau;
+         jika fokus mencoba keluar (Tab/Shift+Tab), kembalikan ke tombol. */
+      document.addEventListener("focusin", function (event) {
+        if (!isExpanded || !previewPane) {
+          return;
+        }
+        if (!previewPane.contains(event.target)) {
+          expandButton.focus();
+        }
+      });
+
+      /* Escape yang ditekan saat fokus berada di dalam iframe pratinjau
+         dikirim lewat postMessage (iframe ber-sandbox tanpa origin sama). */
+      window.addEventListener("message", function (event) {
+        if (
+          isExpanded &&
+          event.source === previewFrame.contentWindow &&
+          event.data === "tdl-playground-escape"
+        ) {
+          setExpanded(false);
+          expandButton.focus();
+        }
+      });
+    }
+
+    setActiveTab("html", false);
+    runPreview("Contoh awal dijalankan.");
+  }
+
+  /* ------------------------------------------------------------------------
      Jalankan seluruh inisialisasi setelah DOM siap.
      ------------------------------------------------------------------------ */
   function init() {
@@ -796,6 +1177,7 @@
     initTimelines();
     initContactLinks();
     initJoinForm();
+    initPlayground();
   }
 
   if (document.readyState === "loading") {

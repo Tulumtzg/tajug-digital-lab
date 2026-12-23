@@ -32,6 +32,7 @@ tajug-digital-lab/
 ├── projects.html     # Proyek: legenda status, jurnal yang bisa difilter (termasuk empty state jujur)
 ├── knowledge.html    # Knowledge: jurnal belajar (akordeon), empat kategori dokumentasi, prinsip penulisan
 ├── join.html         # Join Us: siapa yang bisa bergabung, kanal kontak, formulir dengan validasi inline
+├── playground.html   # Code Playground: editor HTML/CSS/JavaScript, live preview iframe, materi "Apa yang sedang kamu pelajari?"
 ├── css/
 │   └── styles.css    # Seluruh tampilan, dikelompokkan per bagian bernomor
 ├── js/
@@ -89,6 +90,45 @@ window.TDL_CONFIG = {
 
 ---
 
+## Code Playground (`playground.html`)
+
+Halaman ke-06 di navigasi: ruang eksperimen untuk menulis HTML, CSS, dan JavaScript lalu melihat hasilnya langsung di browser.
+
+### Isi halaman
+
+- **Editor tiga tab** — HTML, CSS, JavaScript — masing-masing berupa `<textarea>` monospace dengan nomor baris, status posisi kursor (`Baris x, Kolom y`), dan `Tab` HTML yang alami. Teks tidak membungkus baris (`wrap="off"`) agar kode panjang bisa digulir horizontal tanpa merusak tata letak.
+- **Tombol Run & Reset** — `Run` menggabungkan isi ketiga editor menjadi satu dokumen lalu memuatnya ke iframe pratinjau; `Reset` mengembalikan ketiga editor ke contoh awal dan langsung menjalankannya. `Ctrl/Cmd + Enter` di dalam editor juga menjalankan kode.
+- **Contoh awal:**
+  - HTML: `<h1>Halo Dunia</h1><p>Aku sedang belajar membuat website.</p>`
+  - CSS: `h1 { color: teal; }`
+  - JavaScript: `document.querySelector('h1').textContent = 'Aku berhasil menjalankan JavaScript!';`
+- **Live Preview** — iframe dengan `sandbox="allow-scripts"` (tanpa `allow-same-origin`) dan `referrerpolicy="no-referrer"`. Tombol **Perbesar** membuka pratinjau layar penuh; tombol yang sama berubah menjadi **Perkecil**, dan `Escape` menutupnya lalu mengembalikan fokus ke tombol. `Escape` tetap bekerja saat fokus berada di dalam iframe (iframe mengirim `postMessage` ke halaman induk), dan selama mode penuh fokus dijaga agar tidak keluar dari panel pratinjau.
+- **Status pratinjau** — memberi tahu saat contoh awal dijalankan, saat kode diubah tetapi belum dijalankan (pratinjau tidak otomatis berubah), dan setelah `Run` ditekan. Jadi pratinjau hanya diperbarui saat diminta, bukan setiap ketikan.
+- **Bagian "Apa yang sedang kamu pelajari?"** — di bawah editor: peran HTML (struktur), CSS (tampilan), JavaScript (perilaku), alur bagaimana ketiganya bekerja bersama, dan tiga latihan kecil. Bagian ini bisa dikembangkan menjadi materi bertahap tanpa menyentuh JavaScript editor: cukup edit markup di `playground.html` dan gayanya di bagian 19 `css/styles.css`.
+
+### Cara kerja dan keamanan
+
+1. `initPlayground()` di `js/main.js` membaca nilai ketiga `<textarea>` saat `Run`/`Reset`/`Ctrl+Enter`. **Kode pengguna tidak pernah dieksekusi di dokumen utama.**
+2. Dokumen pratinjau dirakit sebagai string lalu dipasang ke `iframe.srcdoc`: `<!DOCTYPE html>` + `<head>` charset/viewport + skrip penjaga galat + `<style>` berisi CSS + `<body>` berisi HTML + `<script>` berisi JavaScript.
+3. Setiap kemunculan `</script` di JavaScript dan `</style` di CSS di-escape (`<\/script`, `<\/style`) agar kode pengguna tidak bisa "keluar" dari bloknya dan merusak susunan dokumen.
+4. Iframe hanya diberi `sandbox="allow-scripts"`. Karena `allow-same-origin` tidak diberikan, iframe berjalan dengan origin opaque: tidak bisa membaca DOM, cookie, atau penyimpanan halaman utama. Sebaliknya halaman utama juga tidak bisa menyentuh isi iframe. Pesan dan kode tidak pernah dikirim ke server (tidak ada `fetch`/XHR).
+5. Skrip penjaga (`window.addEventListener('error')` dan `unhandledrejection`) ditanam di dalam dokumen pratinjau. Jika JavaScript pengguna error, pesan kesalahan muncul sebagai bilah merah di bagian bawah pratinjau, sedangkan halaman utama tetap tenang dan tidak mencatat error.
+6. Nomor baris dihitung ulang di sisi JavaScript (bukan elemen per baris), lalu gutter disinkronkan dengan scroll textarea. Jumlah baris besar tetap ringan.
+7. Tab memakai pola ARIA `tablist`/`tab`/`tabpanel` dengan roving tabindex: klik, panah kiri/kanan/atas/bawah (berputar), `Home`, dan `End`.
+
+### Mengubah contoh awal
+
+Edit objek `SAMPLE` di dalam `initPlayground()` (`js/main.js`) dan samakan nilai awal ketiga `<textarea>` di `playground.html`. Jika ingin menambah bahasa atau tab baru, tambahkan tombol `[data-editor-tab]`, panel `[data-editor-panel]`, textarea `[data-editor]`, dan gutter `[data-editor-gutter]` dengan kunci yang sama, lalu daftarkan kuncinya di `initPlayground()`.
+
+### Keterbatasan yang disengaja
+
+- Tidak ada penyimpanan kode di browser (tanpa `localStorage`) dan tidak ada berbagi lewat URL — memuat ulang halaman mengembalikan contoh awal.
+- Pratinjau memakai gaya bawaan browser (latar putih, margin default) dan tidak mewarisi font situs, karena tujuannya menampilkan hasil seperti halaman HTML biasa.
+- Tidak ada library editor eksternal, pelengkapan otomatis, atau penyorotan sintaks; editor sengaja berupa textarea polos agar cepat dan ramah Android.
+- Tanpa JavaScript, editor tetap menampilkan contoh awal dan halaman menampilkan pesan bahwa Playground membutuhkan JavaScript.
+
+---
+
 ## Menambah proyek, catatan, atau bidang baru
 
 Situs ini **tidak mengarang data**. Semua proyek dan catatan saat ini jujur tentang statusnya (berjalan, direncanakan, atau belum tersedia).
@@ -124,7 +164,9 @@ Setiap tahap terdiri dari satu tombol `role="tab"` (dengan `id`, `aria-controls`
 
 ### `css/styles.css`
 
-Disusun dalam 18 bagian bernomor yang diberi komentar: token desain; reset & dasar; utilitas tata letak/kicker/section head/reveal; header & navigasi mobile; tombol & tautan; hero & tagline band; filosofi; bidang teknologi (bento); jurnal proyek/filter/status/empty state; akordeon; timeline interaktif; page head & CTA band; about (cerita, fakta, visi-misi, prinsip); daftar kategori & langkah; Join (grid, daftar, formulir & validasi); footer editorial; pelengkap komponen; animasi & `prefers-reduced-motion`.
+Disusun dalam 19 bagian bernomor yang diberi komentar: token desain; reset & dasar; utilitas tata letak/kicker/section head/reveal; header & navigasi mobile; tombol & tautan; hero & tagline band; filosofi; bidang teknologi (bento); jurnal proyek/filter/status/empty state; akordeon; timeline interaktif; page head & CTA band; about (cerita, fakta, visi-misi, prinsip); daftar kategori & langkah; Join (grid, daftar, formulir & validasi); footer editorial; pelengkap komponen; animasi & `prefers-reduced-motion`; **Code Playground** (editor, gutter nomor baris, tab bahasa, pratinjau, mode perbesar, dan bagian materi "Apa yang sedang kamu pelajari?").
+
+Catatan navigasi: `.brand-meta` (teks "Learn. Experiment. Create." di header) baru tampil mulai `64em` (1024px) agar enam tautan navigasi tetap muat tanpa bertabrakan pada lebar 900–1023px. Menu overlay mobile tetap dipakai di bawah `56.25em` (900px).
 
 Detail kecil yang perlu diketahui saat menyunting:
 
@@ -135,7 +177,7 @@ Detail kecil yang perlu diketahui saat menyunting:
 
 ### `js/main.js`
 
-Satu IIFE (`"use strict"`) berisi sembilan modul kecil yang dijalankan setelah DOM siap:
+Satu IIFE (`"use strict"`) berisi sepuluh modul kecil yang dijalankan setelah DOM siap:
 
 1. **`initCurrentYear()`** — mengisi `[data-current-year]` dengan tahun berjalan.
 2. **`initHeaderScrollState()`** — menambah class `.is-scrolled` pada `[data-header]` setelah halaman digulir, memunculkan garis bawah header.
@@ -154,8 +196,9 @@ Satu IIFE (`"use strict"`) berisi sembilan modul kecil yang dijalankan setelah D
    - Setelah error muncul, field divalidasi ulang saat diketik/diubah; `blur` pada field terisi juga memvalidasi.
    - Ringkasan `[data-form-message]` memakai `data-tone="warning|error|success"`.
    - Saat valid dan ada email tujuan (`joinRecipientEmail` atau `contact.email`), `mailto:` dibuka dengan subjek dan isi pesan yang sudah terisi.
+10. **`initPlayground()`** — hanya aktif bila ada `[data-playground]` (halaman Playground). Mengelola tab HTML/CSS/JavaScript (klik + keyboard panah/Home/End), gutter nomor baris, status posisi kursor, status "kode berubah" saat editor disunting, `Run`/`Reset`/`Ctrl+Enter`, tombol perbesar pratinjau (`Escape` menutup dan mengembalikan fokus), serta perakitan dokumen `srcdoc` untuk iframe ber-sandbox. Detail keamanan dan keterbatasannya ada di bagian **Code Playground** di atas.
 
-Tanpa JavaScript, `<head>` tidak memasang class `.js`, sehingga `[data-reveal]` tidak disembunyikan, panel akordeon tetap terbuka (terlihat), dan `<noscript>` menampilkan navigasi sebagai baris tautan biasa. Menu mobile dan filter tentu membutuhkan JavaScript.
+Tanpa JavaScript, `<head>` tidak memasang class `.js`, sehingga `[data-reveal]` tidak disembunyikan, panel akordeon tetap terbuka (terlihat), dan `<noscript>` menampilkan navigasi sebagai baris tautan biasa. Menu mobile, filter, dan editor Playground tentu membutuhkan JavaScript.
 
 ---
 
@@ -172,6 +215,10 @@ Tanpa JavaScript, `<head>` tidak memasang class `.js`, sehingga `[data-reveal]` 
 | Timeline interaktif | Beranda (`#perjalanan`), `about.html` | `role="tab"`, keyboard, tombol prev/next, penghitung |
 | Tautan kontak dinamis | Footer semua halaman, `join.html` | `js/config.js` → `initContactLinks()` |
 | Validasi formulir minat | `join.html` | Inline error, `aria-invalid`, penghitung karakter, draf `mailto:` |
+| Editor kode 3 tab + nomor baris | `playground.html` | `[data-editor-tab]`, `[data-editor]`, gutter `[data-editor-gutter]`, posisi kursor |
+| Run / Reset + `Ctrl/Cmd + Enter` | `playground.html` | Merakit dokumen `srcdoc` dari ketiga editor; Reset memulihkan `SAMPLE` lalu menjalankannya |
+| Live preview terisolasi | `playground.html` | `iframe[sandbox="allow-scripts"]` tanpa `allow-same-origin`; error JS pengguna tampil di dalam iframe |
+| Perbesar pratinjau | `playground.html` | Class `.is-preview-expanded` + `html.playground-preview-open`; `Escape` menutup dan mengembalikan fokus |
 | Hover micro-interaction | Kartu bidang, tombol, baris prinsip, tautan | Transisi CSS (inversi warna, tirai tombol, panah bergeser) |
 
 ---
@@ -185,13 +232,16 @@ Tanpa JavaScript, `<head>` tidak memasang class `.js`, sehingga `[data-reveal]` 
 - Timeline: pola tab ARIA dengan roving tabindex dan navigasi keyboard (panah, Home, End).
 - Filter: tombol asli dengan `aria-pressed`; perubahan hasil diumumkan lewat `aria-live="polite"`.
 - Formulir: setiap error terhubung ke field lewat `aria-describedby`, ringkasan lewat `role="status" aria-live="polite"`.
+- Playground: tab `role="tab"` + `aria-selected` + roving tabindex + panel `role="tabpanel"`; tombol `Run`/`Reset`/`Perbesar` adalah `<button>` asli dengan tinggi sentuh ≥44px; perubahan status diumumkan lewat `role="status" aria-live="polite"`; `Escape` menutup pratinjau layar penuh dan mengembalikan fokus; teks `aria-label` tombol perbesar berubah sesuai keadaan.
 - Animasi menghormati `prefers-reduced-motion`; nama/atribut dekoratif memakai `aria-hidden`.
-- Diuji dengan Chromium headless via CDP pada lebar 360, 390, 768, dan 1366 px: tidak ada overflow horizontal halaman, tidak ada error konsol dari kode situs, seluruh tautan internal valid.
+- Diuji dengan Chromium headless via CDP pada lebar 360, 390, 768, dan 1366 px: tidak ada overflow horizontal halaman, tidak ada error konsol dari kode situs, seluruh tautan internal valid. Header dengan enam tautan juga diuji pada 880–1440 px (mulai 900px desktop, 1024px menampilkan `.brand-meta`).
 - Diuji interaktif: filter (termasuk kondisi kosong), akordeon + buka via hash, timeline (klik, prev/next, keyboard), menu mobile (buka/tutup, Escape, klik luar, resize), formulir (kosong, sebagian, valid, kontak kosong vs terisi).
+- Playground diuji khusus: contoh awal merender `<h1>` teal dan teks yang diubah JavaScript; `Run` menampilkan perubahan HTML/CSS/JS terbaru; mengetik tanpa `Run` tidak mengubah pratinjau; `Reset` memulihkan ketiga editor; error sintaks dan runtime di kode pengguna hanya muncul sebagai bilah pesan di dalam pratinjau sementara variabel halaman utama tetap utuh; `</script>` di kode JavaScript tidak membocor keluar menjadi elemen; tab dapat dipindah lewat klik dan keyboard; perbesar pratinjau memenuhi viewport dan `Escape` menutupnya; halaman serta menu mobile tetap rapi di 360/390/768/1366.
 
 ## Catatan pengembangan
 
 - Tidak ada dependensi eksternal, font eksternal, atau pelacak.
 - Untuk kontak, `contact.whatsapp` diisi langsung berupa URL `https://wa.me/...` di `js/config.js`; `contact.instagram` berupa URL profil.
 - Jika nanti memerlukan backend (misalnya penyimpanan pesan), ganti blok pembuatan `mailto:` di `initJoinForm()` dengan `fetch()` ke endpoint tanpa mengubah struktur HTML.
-- Font yang terlihat bergantung pada perangkat: di perangkat yang tidak memiliki Helvetica/Palatino, tumpukan font akan memakai fallback Arial/Georgia yang setara.
+- Playground sengaja tidak menyimpan kode pengguna dan tidak mengirimkannya ke mana pun; jangan tambahkan `allow-same-origin` ke `sandbox` iframe karena itu akan menghapus isolasi antara kode pengguna dan halaman utama. Jika suatu saat ingin menyimpan kode, gunakan `localStorage` dengan tombol eksplisit, bukan eksekusi di dokumen utama.
+- Font yang terlihat bergantung pada perangkat: di perangkat yang tidak memiliki Helvetica/Palatino, tumpukan font akan memakai fallback Arial/Georgia yang setara; editor memakai tumpukan monospace sistem (SFMono/Cascadia/Roboto Mono/Consolas/monospace).

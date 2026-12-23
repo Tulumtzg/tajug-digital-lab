@@ -20,6 +20,7 @@
    16. Footer editorial
    17. Pelengkap komponen (label menu, wadah panel timeline, legenda, tautan lanjutan)
    18. Animasi & reduced motion
+   19. Code Playground (editor kode, live preview, materi dasar)
    ========================================================================== */
 
 
@@ -384,7 +385,9 @@ button, input, select, textarea {
   color: var(--muted);
 }
 
-@media (min-width: 56.25em) {
+/* Meta brand baru tampil di >=1024px agar navigasi 6 tautan tetap lega
+   pada lebar 900-1023px (sebelumnya 900px sudah desktop). */
+@media (min-width: 64em) {
   .brand-meta {
     display: block;
   }
@@ -3192,3 +3195,749 @@ textarea.form-control {
   }
 }
 
+/* 19. Code Playground ----------------------------------------------------- */
+.playground-workspace {
+  padding-top: clamp(1.75rem, 4vw, 3rem);
+  padding-bottom: clamp(4rem, 9vw, 7.5rem);
+}
+
+.playground-bar {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.playground-bar-copy {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.playground-heading {
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 4.2vw, 3.1rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--color-navy);
+  text-wrap: balance;
+}
+
+.playground-heading .serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+.playground-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.playground-actions .btn {
+  flex: 1 1 8rem;
+}
+
+.playground-run .pg-run-icon {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.playground-run:hover .pg-run-icon,
+.playground-run:focus-visible .pg-run-icon {
+  transform: translateX(3px);
+}
+
+/* Bingkai kerja: garis tipis navy menyatukan editor dan pratinjau */
+.playground-workbench {
+  display: grid;
+  border: 1px solid var(--color-navy);
+  background: var(--color-paper);
+}
+
+.playground-editor-pane,
+.playground-preview-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.playground-preview-pane {
+  border-top: 1px solid var(--color-navy);
+}
+
+/* Tab bahasa: HTML / CSS / JavaScript */
+.editor-tabs {
+  display: flex;
+  align-items: stretch;
+  min-height: 3.25rem;
+  overflow-x: auto;
+  background: var(--color-teal);
+  border-bottom: 1px solid var(--color-navy);
+  scrollbar-width: thin;
+}
+
+.editor-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.65rem 0.4rem;
+  border: 0;
+  border-right: 1px solid rgba(16, 40, 61, 0.22);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-navy);
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 2.2vw, 0.74rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.editor-tab:last-child {
+  border-right: 0;
+}
+
+.editor-tab:hover {
+  background: rgba(244, 245, 242, 0.55);
+}
+
+.editor-tab[aria-selected="true"] {
+  background: var(--color-navy);
+  color: var(--color-paper);
+}
+
+.editor-tab:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: -3px;
+}
+
+.editor-tab[aria-selected="true"]:focus-visible {
+  outline-color: var(--color-teal);
+}
+
+.editor-tab-index {
+  font-weight: 400;
+  font-size: 0.78em;
+  letter-spacing: 0.06em;
+  color: rgba(16, 40, 61, 0.62);
+}
+
+.editor-tab[aria-selected="true"] .editor-tab-index {
+  color: var(--color-teal);
+}
+
+/* Area kode: latar navy, gutter nomor baris, textarea monospace */
+.editor-panels {
+  display: grid;
+}
+
+.editor-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.55rem minmax(0, 1fr);
+  height: clamp(17rem, 52vw, 22rem);
+  background: var(--color-navy);
+  color: var(--color-paper);
+}
+
+.editor-panel:focus-within {
+  outline: 2px solid var(--color-teal);
+  outline-offset: -2px;
+}
+
+.editor-gutter {
+  overflow: hidden;
+  padding: 0.95rem 0.55rem 0.95rem 0;
+  border-right: 1px solid rgba(215, 232, 233, 0.16);
+  background: #0c2235;
+  color: rgba(215, 232, 233, 0.45);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+.code-editor {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0.95rem 1rem 0.95rem 0.85rem;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-paper);
+  caret-color: var(--color-teal);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.65;
+  tab-size: 2;
+  -moz-tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  resize: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.code-editor::placeholder {
+  color: rgba(215, 232, 233, 0.42);
+}
+
+.code-editor::selection {
+  background: var(--color-teal);
+  color: var(--color-navy);
+}
+
+.editor-statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  padding: 0.55rem 0.85rem;
+  border-top: 1px solid rgba(215, 232, 233, 0.18);
+  background: #0c2235;
+  color: rgba(215, 232, 233, 0.72);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+/* Panel Live Preview */
+.preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.85rem;
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.preview-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--color-navy);
+}
+
+.preview-mark {
+  flex-shrink: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--color-navy);
+}
+
+.preview-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--color-navy);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-navy);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.preview-expand:hover,
+.preview-expand:focus-visible {
+  background: var(--color-navy);
+  color: var(--color-paper);
+}
+
+.preview-expand-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.preview-frame-wrap {
+  display: flex;
+  flex: 1;
+  min-height: 19rem;
+  background: #ffffff;
+}
+
+.preview-frame {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 19rem;
+  border: 0;
+  background: #ffffff;
+}
+
+.preview-status {
+  padding: 0.55rem 0.85rem;
+  border-top: 1px solid var(--line);
+  background: var(--color-paper);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  line-height: 1.55;
+}
+
+.preview-status[data-state="dirty"] {
+  color: var(--color-charcoal);
+}
+
+.playground-workbench-note {
+  padding: 0.7rem 0.85rem;
+  border-top: 1px solid var(--line);
+  background: var(--color-paper);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+
+.playground-noscript {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-navy);
+  background: var(--color-teal);
+  color: var(--color-navy);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+/* Mode perbesar: panel pratinjau menutupi layar, scroll halaman dikunci.
+   Transform/transisi reveal pada workbench dinetralkan agar position: fixed
+   benar-benar relatif ke viewport (transform pada leluhur akan menjadi
+   containing block dan menggeser panel). */
+.js [data-reveal].playground-workbench.is-preview-expanded,
+.playground-workbench.is-preview-expanded {
+  transform: none !important;
+  opacity: 1;
+  transition: none;
+}
+
+.playground-workbench.is-preview-expanded .playground-preview-pane {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  height: 100vh;
+  height: 100dvh;
+  border: 0;
+  background: var(--color-paper);
+  overflow: hidden;
+}
+
+.playground-workbench.is-preview-expanded .preview-bar {
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+  background: var(--color-teal);
+  border-bottom: 1px solid var(--color-navy);
+}
+
+.playground-workbench.is-preview-expanded .preview-frame-wrap {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+
+.playground-workbench.is-preview-expanded .preview-frame {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+
+.playground-workbench.is-preview-expanded .preview-status {
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+  border-top-color: var(--line-strong);
+}
+
+html.playground-preview-open,
+html.playground-preview-open body {
+  overflow: hidden;
+}
+
+/* Bagian pembelajaran "Apa yang sedang kamu pelajari?" */
+.playground-learning {
+  border-top: 1px solid var(--line);
+}
+
+.learning-grid {
+  display: grid;
+  border-top: 2px solid var(--color-navy);
+}
+
+.learning-item {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+  padding: 1.25rem 0 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.learning-item:last-child {
+  border-bottom: 0;
+}
+
+.learning-item .learning-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+  padding: 0.28rem 0.55rem 0.28rem 0.42rem;
+  background: var(--color-navy);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.learning-tag-num {
+  font-weight: 400;
+  color: var(--color-teal);
+}
+
+.learning-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--color-navy);
+}
+
+.learning-item > p:not(.learning-tag) {
+  max-width: 46ch;
+  color: var(--color-charcoal);
+  font-size: 0.96rem;
+  line-height: 1.68;
+}
+
+.learning-grid code,
+.learning-next code {
+  padding: 0.12em 0.32em;
+  background: rgba(16, 40, 61, 0.07);
+  color: var(--color-navy);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+}
+
+/* Blok navy: bagaimana HTML, CSS, dan JavaScript bekerja bersama */
+.learning-together {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  background: var(--color-navy);
+  color: var(--color-paper);
+}
+
+.learning-together-copy {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  justify-items: start;
+}
+
+.learning-together .kicker {
+  color: rgba(215, 232, 233, 0.78);
+}
+
+.learning-together .kicker::before {
+  background: var(--color-teal);
+}
+
+.learning-together .kicker-num {
+  color: var(--color-teal);
+}
+
+.learning-together-title {
+  max-width: 18ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  color: var(--color-paper);
+  text-wrap: balance;
+}
+
+.learning-together-title .serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  color: var(--color-teal);
+}
+
+.learning-together-copy > p:not(.kicker) {
+  max-width: 52ch;
+  color: rgba(244, 245, 242, 0.85);
+  line-height: 1.7;
+}
+
+.learning-together strong {
+  color: var(--color-teal);
+}
+
+.learning-together code {
+  padding: 0.12em 0.32em;
+  background: rgba(215, 232, 233, 0.14);
+  color: var(--color-teal);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+}
+
+.browser-flow {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(215, 232, 233, 0.25);
+}
+
+.browser-flow li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.85rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(215, 232, 233, 0.18);
+}
+
+.flow-num {
+  padding-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--color-teal);
+}
+
+.browser-flow h4 {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--color-paper);
+}
+
+.browser-flow p {
+  margin: 0;
+  color: rgba(244, 245, 242, 0.75);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+/* Latihan kecil & tautan lanjutan */
+.learning-next {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--line-strong);
+}
+
+.learning-next-head {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: start;
+}
+
+.learning-next-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.45rem, 2.8vw, 2.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--color-navy);
+}
+
+.learning-next-note {
+  max-width: 56ch;
+  color: var(--color-charcoal);
+  line-height: 1.68;
+}
+
+.practice-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.practice-list li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.85rem;
+  padding: 1rem 0 1.15rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.practice-num {
+  padding-top: 0.18rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-navy);
+}
+
+.practice-list h4 {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--color-navy);
+}
+
+.practice-list p {
+  color: var(--color-charcoal);
+  font-size: 0.95rem;
+  line-height: 1.68;
+}
+
+.learning-next-more {
+  display: flex;
+}
+
+@media (min-width: 40em) {
+  .editor-panel {
+    height: 22rem;
+  }
+
+  .preview-frame-wrap,
+  .preview-frame {
+    min-height: 22rem;
+  }
+
+  .learning-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .learning-item {
+    padding: 1.35rem 1.4rem 0.5rem;
+    border-bottom: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .learning-item:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .learning-item:last-child {
+    padding-right: 0;
+  }
+
+  .learning-item > p:not(.learning-tag) {
+    max-width: none;
+  }
+}
+
+@media (min-width: 56.25em) {
+  .playground-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 2rem;
+  }
+
+  .playground-actions {
+    justify-content: flex-end;
+  }
+
+  .playground-actions .btn {
+    flex: 0 0 auto;
+    min-width: 7rem;
+  }
+
+  .playground-workbench {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  }
+
+  .playground-editor-pane {
+    border-right: 1px solid var(--color-navy);
+  }
+
+  .playground-preview-pane {
+    border-top: 0;
+  }
+
+  .editor-panel,
+  .preview-frame-wrap,
+  .preview-frame {
+    height: 25rem;
+    min-height: 25rem;
+  }
+
+  .preview-frame {
+    height: auto;
+  }
+
+  .playground-workbench-note {
+    grid-column: 1 / -1;
+  }
+
+  .learning-together {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    align-items: start;
+  }
+
+  .learning-next {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    column-gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .learning-next-more {
+    grid-column: 2;
+  }
+}
