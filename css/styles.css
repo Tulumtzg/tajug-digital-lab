@@ -206,7 +206,19 @@ button, input, select, textarea {
 }
 
 .section--rule {
+  position: relative;
   border-top: 1px solid var(--line);
+}
+
+/* Penanda sambungan section yang tipis dan editorial */
+.section--rule::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: var(--gutter);
+  width: clamp(2.2rem, 5vw, 3.75rem);
+  height: 2px;
+  background: var(--color-teal);
 }
 
 .section--navy {
@@ -326,6 +338,16 @@ button, input, select, textarea {
   transform: none;
 }
 
+/* Anak-anak dari grup ber-stagger muncul berurutan setelah grup terlihat */
+.js [data-stagger] > * {
+  opacity: 0;
+}
+
+.js [data-stagger].is-visible > * {
+  animation: stagger-in 0.68s var(--ease-out) both;
+  animation-delay: calc(var(--stagger-index, 0) * 55ms + 80ms);
+}
+
 
 /* 04. Header, navigasi mobile, & menu overlay ----------------------------- */
 .site-header {
@@ -341,6 +363,107 @@ button, input, select, textarea {
 
 .site-header.is-scrolled {
   border-bottom-color: var(--line);
+}
+
+/* Garis progres baca tipis di bawah header (khusus beranda) */
+.read-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.read-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-navy);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+/* Indeks bagian beranda: hanya di desktop lebar, berada di gutter kanan
+   sehingga tidak menutupi konten. Label muncul saat hover/fokus. */
+.section-rail {
+  display: none;
+}
+
+@media (min-width: 75em) {
+  .section-rail {
+    position: fixed;
+    top: 50%;
+    right: clamp(0.65rem, 1.2vw, 1.25rem);
+    z-index: 90;
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.3rem 0.22rem;
+    background: rgba(244, 245, 242, 0.9);
+    border: 1px solid var(--line);
+    transform: translateY(-50%);
+  }
+
+  .section-rail a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--ease-out);
+  }
+
+  .section-rail a:hover,
+  .section-rail a:focus-visible {
+    background: var(--color-teal);
+    color: var(--color-navy);
+  }
+
+  .section-rail a[aria-current="location"] {
+    background: var(--color-navy);
+    color: var(--color-paper);
+  }
+
+  .section-rail a:active {
+    transform: translateY(1px);
+  }
+
+  .section-rail-label {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.55rem);
+    padding: 0.3rem 0.55rem;
+    background: var(--color-navy);
+    color: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-50%) translateX(4px);
+    transition: opacity 0.2s ease, transform 0.22s var(--ease-out), visibility 0.2s;
+  }
+
+  .section-rail a:hover .section-rail-label,
+  .section-rail a:focus-visible .section-rail-label {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
+  }
 }
 
 .header-bar {
@@ -417,6 +540,11 @@ button, input, select, textarea {
   display: inline-block;
   width: 1.5rem;
   height: 1rem;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.nav-toggle:active .nav-toggle-icon {
+  transform: scale(0.92);
 }
 
 .nav-toggle-icon span {
@@ -453,15 +581,17 @@ button, input, select, textarea {
   flex-direction: column;
   justify-content: space-between;
   gap: 2rem;
-  padding: clamp(1.5rem, 5vw, 2.5rem) var(--gutter) 2rem;
+  padding: clamp(1.5rem, 5vw, 2.5rem) var(--gutter) calc(2rem + env(safe-area-inset-bottom, 0px));
   background: var(--color-navy);
   color: var(--color-paper);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transform: translateY(-10px);
-  transition: opacity 0.3s ease, transform 0.3s var(--ease-out), visibility 0.3s;
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-out), visibility 0s linear 0.3s;
 }
 
 .site-nav[data-open="true"] {
@@ -469,6 +599,26 @@ button, input, select, textarea {
   visibility: visible;
   pointer-events: auto;
   transform: none;
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-out), visibility 0s linear 0s;
+}
+
+/* Tautan menu masuk bertahap saat overlay dibuka */
+.site-nav[data-open="true"] .nav-list li {
+  animation: nav-item-in 0.36s var(--ease-out) both;
+  animation-delay: calc(var(--nav-index, 0) * 35ms + 50ms);
+}
+
+.nav-list li:nth-child(1) { --nav-index: 0; }
+.nav-list li:nth-child(2) { --nav-index: 1; }
+.nav-list li:nth-child(3) { --nav-index: 2; }
+.nav-list li:nth-child(4) { --nav-index: 3; }
+.nav-list li:nth-child(5) { --nav-index: 4; }
+.nav-list li:nth-child(6) { --nav-index: 5; }
+.nav-list li:nth-child(7) { --nav-index: 6; }
+
+.site-nav[data-open="true"] .nav-foot {
+  animation: nav-item-in 0.36s var(--ease-out) both;
+  animation-delay: 310ms;
 }
 
 .nav-list {
@@ -501,6 +651,44 @@ button, input, select, textarea {
 
 .nav-list a[aria-current="page"] {
   color: var(--color-teal);
+}
+
+/* Penanda halaman aktif di menu mobile: bukan hanya warna */
+@media (max-width: 56.249em) {
+  .nav-list a[aria-current="page"]::after {
+    content: "Sekarang";
+    margin-left: auto;
+    align-self: center;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 400;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-teal);
+  }
+
+  .nav-list a:active {
+    padding-left: 0.65rem;
+    color: var(--color-teal);
+  }
+}
+
+/* Layar pendek/landscape: rapatkan tanpa menghilangkan isi menu */
+@media (max-width: 56.249em) and (max-height: 34em) {
+  .site-nav {
+    gap: 1rem;
+    padding-top: 1rem;
+  }
+
+  .nav-list a {
+    padding-block: 0.5rem;
+    font-size: clamp(1.35rem, 6vh, 1.9rem);
+  }
+
+  .nav-foot-note {
+    font-size: 0.62rem;
+    line-height: 1.55;
+  }
 }
 
 .nav-index {
@@ -584,6 +772,7 @@ button, input, select, textarea {
     right: 0;
     bottom: -2px;
     height: 1px;
+    margin-left: 0;
     background: currentColor;
     transform: scaleX(0);
     transform-origin: left;
@@ -653,6 +842,31 @@ button, input, select, textarea {
 }
 
 
+/* Tanpa JavaScript: <noscript> di setiap halaman menampilkan navigasi
+   sebagai baris tautan biasa. Samakan warna tautan dengan teks gelap,
+   hilangkan penanda "Sekarang" khusus menu overlay, dan jangan biarkan
+   header setinggi itu menempel menutupi konten saat halaman digulir. */
+html:not(.js) .site-header {
+  position: static;
+}
+
+html:not(.js) .site-nav .nav-list a {
+  color: var(--color-charcoal);
+}
+
+html:not(.js) .site-nav .nav-list a .nav-index {
+  color: var(--muted);
+}
+
+html:not(.js) .site-nav .nav-list a[aria-current="page"] {
+  color: var(--color-navy);
+}
+
+html:not(.js) .site-nav .nav-list a[aria-current="page"]::after {
+  content: none;
+}
+
+
 /* 05. Tombol & tautan ----------------------------------------------------- */
 /* Tombol persegi dengan "tirai" teal yang naik dari bawah saat hover.
    z-index -1 pada ::before bekerja karena .btn memakai isolation: isolate. */
@@ -679,7 +893,7 @@ button, input, select, textarea {
   cursor: pointer;
   overflow: hidden;
   isolation: isolate;
-  transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+  transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease, transform 0.18s var(--ease-out);
 }
 
 .btn::before {
@@ -704,6 +918,10 @@ button, input, select, textarea {
 
 .btn:active {
   transform: translateY(1px);
+}
+
+.btn:active .btn-arrow {
+  transform: translate(1px, -1px);
 }
 
 .btn-arrow {
@@ -749,12 +967,16 @@ button, input, select, textarea {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: gap 0.25s var(--ease-out), color 0.25s ease;
+  transition: gap 0.25s var(--ease-out), color 0.25s ease, transform 0.16s var(--ease-out);
 }
 
 .text-link:hover {
   gap: 0.8rem;
   color: var(--color-charcoal);
+}
+
+.text-link:active {
+  transform: translateY(1px);
 }
 
 .text-link-arrow {
@@ -766,6 +988,10 @@ button, input, select, textarea {
 
 .text-link:hover .text-link-arrow {
   transform: translate(2px, -2px);
+}
+
+.text-link:active .text-link-arrow {
+  transform: translate(1px, -1px);
 }
 
 
@@ -823,6 +1049,14 @@ button, input, select, textarea {
   display: grid;
   gap: clamp(1.5rem, 3vw, 2.5rem);
   align-content: start;
+}
+
+/* Kolom kanan hero: panel sinyal lab + kartu indeks nilai */
+.hero-side {
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+  align-content: start;
+  min-width: 0;
 }
 
 .hero-title {
@@ -958,9 +1192,284 @@ button, input, select, textarea {
   color: var(--color-charcoal);
 }
 
+/* Panel "Sinyal Lab": diagram jaringan editorial yang interaktif.
+   Semua animasi memakai CSS/SVG; JS hanya mengganti jalur aktif. */
+.lab-pulse {
+  position: relative;
+  display: grid;
+  gap: 0.8rem;
+  padding: clamp(1rem, 2.2vw, 1.35rem);
+  background: var(--color-navy);
+  color: var(--color-paper);
+  border: 1px solid rgba(16, 40, 61, 0.2);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lab-pulse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(215, 232, 233, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(215, 232, 233, 0.055) 1px, transparent 1px);
+  background-size: 1.25rem 1.25rem;
+  pointer-events: none;
+}
+
+.lab-pulse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(215, 232, 233, 0.2);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.lab-pulse-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-teal);
+  font-weight: 600;
+}
+
+.lab-pulse-mark {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--color-teal);
+  flex-shrink: 0;
+}
+
+.lab-pulse-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgba(244, 245, 242, 0.72);
+}
+
+.lab-pulse-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: var(--color-teal);
+  animation: lab-blink 2.6s ease-in-out infinite;
+}
+
+.lab-pulse-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.lab-node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.68rem;
+  border: 1px solid rgba(215, 232, 233, 0.35);
+  background: transparent;
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.18s var(--ease-out);
+}
+
+.lab-node:hover,
+.lab-node:focus-visible,
+.lab-node.is-active {
+  background: var(--color-teal);
+  border-color: var(--color-teal);
+  color: var(--color-navy);
+}
+
+.lab-node:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+.lab-node:active {
+  transform: translateY(1px);
+}
+
+.lab-pulse-stage {
+  position: relative;
+  border: 1px solid rgba(215, 232, 233, 0.16);
+  background: rgba(16, 40, 61, 0.35);
+  overflow: hidden;
+}
+
+.lab-pulse-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 360 / 120;
+}
+
+.lab-branch-base,
+.lab-branch-flow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.3s ease, stroke-width 0.3s ease;
+}
+
+.lab-branch-base {
+  stroke: rgba(215, 232, 233, 0.24);
+  stroke-width: 1;
+}
+
+.lab-branch-flow {
+  stroke: var(--color-teal);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 11;
+  opacity: 0.25;
+  animation: lab-flow 4.5s linear infinite;
+}
+
+.lab-branch-end {
+  fill: var(--color-navy);
+  stroke: rgba(215, 232, 233, 0.55);
+  stroke-width: 1;
+  transition: fill 0.3s ease, stroke 0.3s ease;
+}
+
+.lab-branch-label,
+.lab-core-label {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.06em;
+}
+
+.lab-branch-label {
+  fill: rgba(215, 232, 233, 0.55);
+  transition: fill 0.3s ease;
+}
+
+.lab-core-ring {
+  fill: none;
+  stroke: rgba(215, 232, 233, 0.28);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lab-orbit 26s linear infinite;
+}
+
+.lab-core {
+  fill: rgba(215, 232, 233, 0.08);
+  stroke: var(--color-teal);
+  stroke-width: 1;
+}
+
+.lab-core-label {
+  fill: var(--color-paper);
+  font-weight: 600;
+}
+
+.lab-pulse[data-active="html"] .lab-branch--html .lab-branch-base,
+.lab-pulse[data-active="css"] .lab-branch--css .lab-branch-base,
+.lab-pulse[data-active="js"] .lab-branch--js .lab-branch-base,
+.lab-pulse[data-active="eksperimen"] .lab-branch--eksperimen .lab-branch-base {
+  stroke: rgba(215, 232, 233, 0.85);
+  stroke-width: 1.4;
+}
+
+.lab-pulse[data-active="html"] .lab-branch--html .lab-branch-flow,
+.lab-pulse[data-active="css"] .lab-branch--css .lab-branch-flow,
+.lab-pulse[data-active="js"] .lab-branch--js .lab-branch-flow,
+.lab-pulse[data-active="eksperimen"] .lab-branch--eksperimen .lab-branch-flow {
+  opacity: 1;
+  animation-duration: 1.7s;
+}
+
+.lab-pulse[data-active="html"] .lab-branch--html .lab-branch-end,
+.lab-pulse[data-active="css"] .lab-branch--css .lab-branch-end,
+.lab-pulse[data-active="js"] .lab-branch--js .lab-branch-end,
+.lab-pulse[data-active="eksperimen"] .lab-branch--eksperimen .lab-branch-end {
+  fill: var(--color-teal);
+  stroke: var(--color-teal);
+}
+
+.lab-pulse[data-active="html"] .lab-branch--html .lab-branch-label,
+.lab-pulse[data-active="css"] .lab-branch--css .lab-branch-label,
+.lab-pulse[data-active="js"] .lab-branch--js .lab-branch-label,
+.lab-pulse[data-active="eksperimen"] .lab-branch--eksperimen .lab-branch-label {
+  fill: var(--color-teal);
+}
+
+.lab-pulse-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  min-height: 2.7em;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(244, 245, 242, 0.78);
+}
+
+.lab-pulse-copy strong {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-teal);
+}
+
+/* Animasi masuk hero: judul hanya bergeser (tidak disembunyikan) agar
+   teks utama tetap terbaca dan LCP tidak tertunda. */
+.js .hero-title .line {
+  animation: hero-line-in 0.72s var(--ease-out) both;
+}
+
+.js .hero-title .line:nth-child(1) { animation-delay: 40ms; }
+.js .hero-title .line:nth-child(2) { animation-delay: 110ms; }
+.js .hero-title .line:nth-child(3) { animation-delay: 180ms; }
+.js .hero-title .line:nth-child(4) { animation-delay: 250ms; }
+
+.js .hero-meta {
+  animation: hero-fade-in 0.6s var(--ease-out) both;
+}
+
+.js .hero-lead {
+  animation: hero-fade-in 0.65s var(--ease-out) 0.24s both;
+}
+
+.js .hero-actions {
+  animation: hero-fade-in 0.65s var(--ease-out) 0.32s both;
+}
+
+.js .lab-pulse {
+  animation: hero-fade-in 0.7s var(--ease-out) 0.26s both;
+}
+
+.js .hero-aside {
+  animation: hero-fade-in 0.7s var(--ease-out) 0.36s both;
+}
+
 @media (min-width: 56.25em) {
   .hero-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem);
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
     column-gap: clamp(2rem, 4vw, 4.5rem);
     align-items: end;
   }
@@ -974,7 +1483,7 @@ button, input, select, textarea {
     gap: 2rem;
   }
 
-  .hero-aside {
+  .hero-side {
     align-self: end;
   }
 }
@@ -1203,7 +1712,11 @@ button, input, select, textarea {
   color: var(--color-navy);
   text-decoration: none;
   overflow: hidden;
-  transition: background-color 0.35s ease, color 0.35s ease;
+  transition: background-color 0.35s ease, color 0.35s ease, transform 0.16s var(--ease-out);
+}
+
+.discipline:active {
+  transform: translateY(1px);
 }
 
 .discipline-top {
@@ -1467,12 +1980,16 @@ button, input, select, textarea {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.16s var(--ease-out);
 }
 
 .filter-btn:hover {
   border-color: var(--color-navy);
   background: var(--color-paper);
+}
+
+.filter-btn:active {
+  transform: translateY(1px);
 }
 
 .filter-btn[aria-pressed="true"] {
@@ -1514,6 +2031,7 @@ button, input, select, textarea {
 /* Animasi masuk halus saat entri ditampilkan oleh filter */
 .journal-entry:not([hidden]) {
   animation: entry-in 0.38s var(--ease-out) both;
+  animation-delay: calc(var(--entry-order, 0) * 45ms);
 }
 
 .journal-code {
@@ -1713,11 +2231,15 @@ button, input, select, textarea {
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transition: padding-left 0.3s var(--ease-out);
+  transition: padding-left 0.3s var(--ease-out), transform 0.16s var(--ease-out);
 }
 
 .accordion-trigger:hover {
   padding-left: 0.55rem;
+}
+
+.accordion-trigger:active {
+  transform: translateY(1px);
 }
 
 .accordion-index {
@@ -1891,7 +2413,12 @@ button, input, select, textarea {
   text-align: left;
   cursor: pointer;
   scroll-snap-align: start;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, transform 0.16s var(--ease-out);
+}
+
+.timeline-tab:active {
+  transform: translateY(1px);
+  background: rgba(215, 232, 233, 0.8);
 }
 
 .timeline-tab:last-child {
@@ -2039,13 +2566,17 @@ button, input, select, textarea {
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.16s var(--ease-out);
 }
 
 .timeline-btn:hover {
   border-color: var(--color-navy);
   background: var(--color-navy);
   color: var(--color-paper);
+}
+
+.timeline-btn:active {
+  transform: translateY(1px) scale(0.96);
 }
 
 .timeline-panel-title {
@@ -3008,12 +3539,16 @@ textarea.form-control {
   color: var(--color-paper);
   font-size: 0.9rem;
   text-decoration: none;
-  transition: color 0.25s ease, gap 0.25s var(--ease-out);
+  transition: color 0.25s ease, gap 0.25s var(--ease-out), transform 0.16s var(--ease-out);
 }
 
 .footer-links a:hover {
   gap: 0.8rem;
   color: var(--color-teal);
+}
+
+.footer-links a:active {
+  transform: translateX(2px);
 }
 
 .footer-links li[data-contact-fallback] {
@@ -3073,6 +3608,10 @@ textarea.form-control {
   color: var(--color-teal);
 }
 
+.footer-top-link:active {
+  transform: translateY(1px);
+}
+
 .footer-top-arrow {
   display: inline-block;
   vertical-align: -1px;
@@ -3082,6 +3621,10 @@ textarea.form-control {
 .footer-top-link:hover .footer-top-arrow,
 .footer-top-link:focus-visible .footer-top-arrow {
   transform: translateY(-3px);
+}
+
+.footer-top-link:active .footer-top-arrow {
+  transform: translateY(0);
 }
 
 @media (min-width: 56.25em) {
@@ -3161,6 +3704,78 @@ textarea.form-control {
 }
 
 /* 18. Animasi & reduced motion -------------------------------------------- */
+@keyframes hero-line-in {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes hero-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nav-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lab-flow {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lab-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lab-blink {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @keyframes entry-in {
   from {
     opacity: 0;
@@ -3220,8 +3835,33 @@ textarea.form-control {
   }
 
   .js [data-reveal] {
-    opacity: 1;
-    transform: none;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* !important diperlukan karena .is-visible > * dan animasi hero punya
+     spesifisitas lebih tinggi; tanpa ini jeda stagger tetap menahan konten
+     pada opacity 0 meski pengguna memilih kurangi gerak. */
+  .js .hero-title .line,
+  .js .hero-meta,
+  .js .hero-lead,
+  .js .hero-actions,
+  .js .lab-pulse,
+  .js .hero-aside,
+  .js [data-stagger] > *,
+  .site-nav[data-open="true"] .nav-list li,
+  .site-nav[data-open="true"] .nav-foot,
+  .journal-entry:not([hidden]) {
+    animation: none !important;
+    animation-delay: 0s !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .lab-branch-flow,
+  .lab-core-ring,
+  .lab-pulse-dot {
+    animation: none !important;
   }
 }
 

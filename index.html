@@ -45,7 +45,17 @@
 
       <a class="btn btn--header" href="join.html">Join Us <span class="btn-arrow" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
     </div>
+    <div class="read-progress" aria-hidden="true"><span data-read-progress></span></div>
   </header>
+
+  <nav class="section-rail" aria-label="Indeks bagian beranda" data-section-rail>
+    <a href="#filosofi"><span class="section-rail-num" aria-hidden="true">01</span><span class="section-rail-label">Filosofi</span></a>
+    <a href="#bidang"><span class="section-rail-num" aria-hidden="true">02</span><span class="section-rail-label">Bidang</span></a>
+    <a href="#jurnal"><span class="section-rail-num" aria-hidden="true">03</span><span class="section-rail-label">Jurnal proyek</span></a>
+    <a href="#catatan"><span class="section-rail-num" aria-hidden="true">04</span><span class="section-rail-label">Learning journal</span></a>
+    <a href="#perjalanan"><span class="section-rail-num" aria-hidden="true">05</span><span class="section-rail-label">Perjalanan</span></a>
+    <a href="#gabung"><span class="section-rail-num" aria-hidden="true">06</span><span class="section-rail-label">Join the initiative</span></a>
+  </nav>
 
   <noscript>
     <style>
@@ -90,8 +100,61 @@
             </div>
           </div>
 
-          <!-- Kartu indeks: tiga nilai komunitas, bukan statistik karangan -->
-          <aside class="hero-aside" aria-label="Indeks nilai Tajug Digital Lab">
+          <!-- Panel interaktif: empat jalur belajar nyata yang bisa dipilih -->
+          <div class="hero-side">
+            <div class="lab-pulse" data-lab-pulse data-active="html" role="group" aria-labelledby="lab-pulse-title">
+              <div class="lab-pulse-head">
+                <p class="lab-pulse-kicker" id="lab-pulse-title"><span class="lab-pulse-mark" aria-hidden="true"></span>Sinyal Lab</p>
+                <p class="lab-pulse-status"><span class="lab-pulse-dot" aria-hidden="true"></span>04 jalur</p>
+              </div>
+
+              <div class="lab-pulse-nodes" role="group" aria-label="Pilih jalur belajar">
+                <a class="lab-node is-active" href="web-basics.html#html-struktur-dasar" data-lab-node="html" data-lab-label="HTML" data-lab-copy="Struktur halaman: menyusun kerangka dan makna konten." aria-describedby="lab-pulse-copy">HTML</a>
+                <a class="lab-node" href="web-basics.html#css-syntax" data-lab-node="css" data-lab-label="CSS" data-lab-copy="Tampilan halaman: warna, jarak, tata letak, dan gerak." aria-describedby="lab-pulse-copy">CSS</a>
+                <a class="lab-node" href="web-basics.html#js-variabel" data-lab-node="js" data-lab-label="JS" data-lab-copy="Interaksi halaman: logika, data, dan respons terhadap pengguna." aria-describedby="lab-pulse-copy">JS</a>
+                <a class="lab-node" href="playground.html" data-lab-node="eksperimen" data-lab-label="Eksperimen" data-lab-copy="Coba kode HTML, CSS, dan JavaScript langsung di Playground." aria-describedby="lab-pulse-copy">Eksperimen</a>
+              </div>
+
+              <div class="lab-pulse-stage" aria-hidden="true">
+                <svg class="lab-pulse-svg" viewBox="0 0 360 120" role="presentation" aria-hidden="true" focusable="false">
+                  <g class="lab-branch lab-branch--html">
+                    <path class="lab-branch-base" d="M180 60 C146 60 146 26 72 26 H32"></path>
+                    <path class="lab-branch-flow" d="M180 60 C146 60 146 26 72 26 H32"></path>
+                    <circle class="lab-branch-end" cx="32" cy="26" r="3"></circle>
+                    <text class="lab-branch-label" x="43" y="20">HTML</text>
+                  </g>
+                  <g class="lab-branch lab-branch--css">
+                    <path class="lab-branch-base" d="M180 60 C214 60 214 26 288 26 H328"></path>
+                    <path class="lab-branch-flow" d="M180 60 C214 60 214 26 288 26 H328"></path>
+                    <circle class="lab-branch-end" cx="328" cy="26" r="3"></circle>
+                    <text class="lab-branch-label" x="317" y="20" text-anchor="end">CSS</text>
+                  </g>
+                  <g class="lab-branch lab-branch--js">
+                    <path class="lab-branch-base" d="M180 60 C214 60 214 94 288 94 H328"></path>
+                    <path class="lab-branch-flow" d="M180 60 C214 60 214 94 288 94 H328"></path>
+                    <circle class="lab-branch-end" cx="328" cy="94" r="3"></circle>
+                    <text class="lab-branch-label" x="317" y="110" text-anchor="end">JS</text>
+                  </g>
+                  <g class="lab-branch lab-branch--eksperimen">
+                    <path class="lab-branch-base" d="M180 60 C146 60 146 94 72 94 H32"></path>
+                    <path class="lab-branch-flow" d="M180 60 C146 60 146 94 72 94 H32"></path>
+                    <circle class="lab-branch-end" cx="32" cy="94" r="3"></circle>
+                    <text class="lab-branch-label" x="43" y="110">EXP</text>
+                  </g>
+                  <circle class="lab-core-ring" cx="180" cy="60" r="28"></circle>
+                  <circle class="lab-core" cx="180" cy="60" r="17"></circle>
+                  <text class="lab-core-label" x="180" y="63" text-anchor="middle">TDL</text>
+                </svg>
+              </div>
+
+              <p class="lab-pulse-copy" id="lab-pulse-copy">
+                <strong data-lab-copy-label>HTML</strong>
+                <span data-lab-copy-text>Struktur halaman: menyusun kerangka dan makna konten.</span>
+              </p>
+            </div>
+
+            <!-- Kartu indeks: tiga nilai komunitas, bukan statistik karangan -->
+            <aside class="hero-aside" aria-label="Indeks nilai Tajug Digital Lab">
             <div class="hero-aside-head">
               <span>Indeks / 01—03</span>
               <span>Tahap awal</span>
@@ -120,7 +183,8 @@
               </li>
             </ol>
             <p class="hero-aside-foot">Komunitas kecil · 2–3 orang · Belum punya lab fisik</p>
-          </aside>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
@@ -210,7 +274,7 @@
           </p>
         </div>
 
-        <div class="disciplines-grid" data-reveal>
+        <div class="disciplines-grid" data-reveal data-stagger>
           <a class="discipline discipline--ink discipline--feature" href="learning.html#web">
             <span class="discipline-top">
               <span class="discipline-num">01</span>
@@ -442,7 +506,7 @@
           </p>
         </div>
 
-        <div class="accordion" data-accordion data-reveal>
+        <div class="accordion" data-accordion data-reveal data-stagger>
           <div class="accordion-item" id="catatan-web">
             <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="panel-log-1" data-accordion-trigger>
               <span class="accordion-index" aria-hidden="true">LOG—001</span>
@@ -537,7 +601,7 @@
           </p>
         </div>
 
-        <div class="timeline" data-timeline data-reveal>
+        <div class="timeline" data-timeline data-reveal data-stagger>
           <div class="timeline-track" role="tablist" aria-label="Tahapan perjalanan Tajug Digital Lab">
             <button class="timeline-tab" type="button" role="tab" id="tl-tab-1" aria-controls="tl-panel-1" aria-selected="true" data-timeline-tab>
               <span class="timeline-tab-status"><span>Tahap 01</span><strong>Sudah</strong></span>

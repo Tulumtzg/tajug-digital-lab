@@ -13,6 +13,8 @@
    09. Formulir minat: validasi inline, penghitung karakter, draf surel
    10. Code Playground (syntax highlighting, preview, Console; hanya di playground.html)
    11. Web Basics (pencarian, filter, salin kode, TOC, prev/next; hanya di web-basics.html)
+   12. Panel Sinyal Lab interaktif di hero beranda
+   13. Progres baca & indeks bagian beranda
 
    Prinsip: progressive enhancement. Tanpa JavaScript, konten tetap tampil
    dan semua tautan antarhalaman tetap berfungsi. Semua panel yang bisa
@@ -84,6 +86,25 @@
       return;
     }
 
+    /* Konten di belakang overlay dibuat inert agar fokus & pembaca layar
+       tidak bisa masuk ke halaman selama menu mobile terbuka. */
+    var backgroundRegions = [
+      document.getElementById("main"),
+      document.querySelector(".site-footer")
+    ].filter(Boolean);
+
+    function setBackgroundInert(isInert) {
+      backgroundRegions.forEach(function (region) {
+        if (isInert) {
+          region.setAttribute("inert", "");
+          region.setAttribute("aria-hidden", "true");
+        } else {
+          region.removeAttribute("inert");
+          region.removeAttribute("aria-hidden");
+        }
+      });
+    }
+
     function setMenuState(isOpen) {
       var toggleLabel = toggleButton.querySelector(".nav-toggle-label");
 
@@ -94,6 +115,33 @@
       }
       navigation.setAttribute("data-open", String(isOpen));
       document.documentElement.classList.toggle("nav-open", isOpen);
+      setBackgroundInert(isOpen);
+    }
+
+    function focusFirstMenuLink() {
+      var firstLink = navigation.querySelector(".nav-list a[href]");
+
+      if (!firstLink) {
+        return;
+      }
+
+      firstLink.focus();
+
+      /* Sebagian browser baru menganggap tautan fokusable setelah overlay
+         terlihat; coba sekali lagi pada frame berikutnya. */
+      if (document.activeElement !== firstLink) {
+        window.requestAnimationFrame(function () {
+          firstLink.focus();
+        });
+      }
+    }
+
+    function getMenuFocusables() {
+      var navFocusables = qsa("a[href], button:not([disabled])", navigation).filter(function (element) {
+        return element.getClientRects().length > 0;
+      });
+
+      return [toggleButton].concat(navFocusables);
     }
 
     function closeMenu(returnFocus) {
@@ -110,7 +158,13 @@
 
     toggleButton.addEventListener("click", function () {
       var isCurrentlyOpen = toggleButton.getAttribute("aria-expanded") === "true";
-      setMenuState(!isCurrentlyOpen);
+
+      if (isCurrentlyOpen) {
+        closeMenu(false);
+      } else {
+        setMenuState(true);
+        focusFirstMenuLink();
+      }
     });
 
     /* Menutup menu setelah pengguna memilih tautan. */
@@ -120,10 +174,41 @@
       }
     });
 
-    /* Tombol Escape menutup menu dan mengembalikan fokus ke tombol menu. */
+    /* Escape menutup menu dan mengembalikan fokus ke tombol menu;
+       Tab/Shift+Tab berputar di dalam tombol menu + isi overlay. */
     document.addEventListener("keydown", function (event) {
+      if (toggleButton.getAttribute("aria-expanded") !== "true") {
+        return;
+      }
+
       if (event.key === "Escape") {
+        event.preventDefault();
         closeMenu(true);
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      var focusable = getMenuFocusables();
+
+      if (focusable.length === 0) {
+        return;
+      }
+
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      var active = document.activeElement;
+
+      if (event.shiftKey) {
+        if (active === first || focusable.indexOf(active) === -1) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || focusable.indexOf(active) === -1) {
+        event.preventDefault();
+        first.focus();
       }
     });
 
@@ -155,6 +240,13 @@
      ------------------------------------------------------------------------ */
   function initScrollReveal() {
     var revealElements = qsa("[data-reveal]");
+
+    /* Beri nomor urut pada anak grup stagger; dipakai CSS untuk jeda masuk. */
+    qsa("[data-stagger]").forEach(function (group) {
+      Array.prototype.forEach.call(group.children, function (child, index) {
+        child.style.setProperty("--stagger-index", String(Math.min(index, 8)));
+      });
+    });
 
     if (revealElements.length === 0) {
       return;
@@ -284,6 +376,7 @@
           entry.hidden = !isMatch;
 
           if (isMatch) {
+            entry.style.setProperty("--entry-order", String(Math.min(visibleCount, 5)));
             visibleCount += 1;
           }
         });
@@ -3079,6 +3172,140 @@
   }
 
   /* ------------------------------------------------------------------------
+     12. Panel Sinyal Lab di hero beranda
+     Node adalah tautan nyata ke materi/Playground. Hover atau fokus
+     menyorot jalur SVG dan mengganti keterangan singkat.
+     ------------------------------------------------------------------------ */
+  function initLabPulse() {
+    var pulse = document.querySelector("[data-lab-pulse]");
+
+    if (!pulse) {
+      return;
+    }
+
+    var nodes = qsa("[data-lab-node]", pulse);
+    var copyLabel = pulse.querySelector("[data-lab-copy-label]");
+    var copyText = pulse.querySelector("[data-lab-copy-text]");
+
+    if (nodes.length === 0) {
+      return;
+    }
+
+    function activateNode(node) {
+      var key = node.getAttribute("data-lab-node") || "";
+      var label = node.getAttribute("data-lab-label") || node.textContent.trim();
+      var copy = node.getAttribute("data-lab-copy") || "";
+
+      pulse.setAttribute("data-active", key);
+
+      nodes.forEach(function (item) {
+        item.classList.toggle("is-active", item === node);
+      });
+
+      if (copyLabel) {
+        copyLabel.textContent = label;
+      }
+      if (copyText) {
+        copyText.textContent = copy;
+      }
+    }
+
+    nodes.forEach(function (node) {
+      node.addEventListener("pointerenter", function () {
+        activateNode(node);
+      });
+      node.addEventListener("focus", function () {
+        activateNode(node);
+      });
+      node.addEventListener("pointerdown", function () {
+        activateNode(node);
+      });
+    });
+
+    activateNode(pulse.querySelector("[data-lab-node].is-active") || nodes[0]);
+  }
+
+  /* ------------------------------------------------------------------------
+     13. Progres baca & indeks bagian beranda
+     Garis progres memakai transform scaleX; rail kanan menyorot section
+     yang sedang dibaca. Keduanya hanya aktif jika elemennya ada di halaman.
+     ------------------------------------------------------------------------ */
+  function initHomeReading() {
+    var bar = document.querySelector("[data-read-progress]");
+    var rail = document.querySelector("[data-section-rail]");
+
+    if (!bar && !rail) {
+      return;
+    }
+
+    var beats = 0;
+    var railLinks = rail ? qsa('a[href^="#"]', rail) : [];
+    var sections = railLinks
+      .map(function (link) {
+        return document.getElementById(link.getAttribute("href").slice(1));
+      })
+      .filter(Boolean);
+    var header = document.querySelector("[data-header]");
+
+    function updateReadingUi() {
+      var doc = document.documentElement;
+      var body = document.body;
+      var scrollTop = window.pageYOffset || doc.scrollTop || 0;
+      var scrollHeight = Math.max(doc.scrollHeight, body ? body.scrollHeight : 0);
+      var maxScroll = Math.max(0, scrollHeight - window.innerHeight);
+      var progress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+
+      if (bar) {
+        bar.style.transform = "scaleX(" + progress.toFixed(4) + ")";
+      }
+
+      if (!rail || sections.length === 0) {
+        return;
+      }
+
+      var headerHeight = header ? header.offsetHeight : 0;
+      var probeLine = scrollTop + headerHeight + window.innerHeight * 0.32;
+      var activeId = "";
+
+      sections.forEach(function (section) {
+        var top = section.getBoundingClientRect().top + scrollTop;
+
+        if (top <= probeLine) {
+          activeId = section.id;
+        }
+      });
+
+      if (maxScroll > 0 && scrollTop >= maxScroll - 2) {
+        activeId = sections[sections.length - 1].id;
+      }
+
+      railLinks.forEach(function (link) {
+        if (link.getAttribute("href") === "#" + activeId) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    function requestReadingUpdate() {
+      if (beats) {
+        return;
+      }
+
+      beats = window.requestAnimationFrame(function () {
+        beats = 0;
+        updateReadingUi();
+      });
+    }
+
+    updateReadingUi();
+    window.addEventListener("scroll", requestReadingUpdate, { passive: true });
+    window.addEventListener("resize", requestReadingUpdate);
+    window.addEventListener("hashchange", requestReadingUpdate);
+  }
+
+  /* ------------------------------------------------------------------------
      Jalankan seluruh inisialisasi setelah DOM siap.
      ------------------------------------------------------------------------ */
   function init() {
@@ -3093,6 +3320,8 @@
     initJoinForm();
     initPlayground();
     initWebBasics();
+    initLabPulse();
+    initHomeReading();
   }
 
   if (document.readyState === "loading") {
