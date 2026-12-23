@@ -21,6 +21,7 @@
    17. Pelengkap komponen (label menu, wadah panel timeline, legenda, tautan lanjutan)
    18. Animasi & reduced motion
    19. Code Playground (editor kode, syntax highlighting, live preview, console, materi dasar)
+   20. Web Basics (hero, panduan, toolbar, topik, kode, hasil, latihan, preset Playground)
    ========================================================================== */
 
 
@@ -385,9 +386,9 @@ button, input, select, textarea {
   color: var(--muted);
 }
 
-/* Meta brand baru tampil di >=1024px agar navigasi 6 tautan tetap lega
-   pada lebar 900-1023px (sebelumnya 900px sudah desktop). */
-@media (min-width: 64em) {
+/* Meta brand baru tampil di >=1200px (75em) agar tujuh tautan navigasi
+   tetap lega di lebar desktop menengah (900-1199px). */
+@media (min-width: 75em) {
   .brand-meta {
     display: block;
   }
@@ -610,6 +611,44 @@ button, input, select, textarea {
 
   .nav-foot {
     display: none;
+  }
+}
+
+/* Tujuh tautan (termasuk Web Basics): rapatkan navigasi desktop menengah
+   agar tidak bertabrakan dengan brand dan tombol Join Us. */
+@media (min-width: 56.25em) and (max-width: 68.749em) {
+  .nav-list {
+    gap: 0.65rem 0.75rem;
+  }
+
+  .nav-list a {
+    font-size: 0.64rem;
+    letter-spacing: 0.055em;
+  }
+
+  .btn.btn--header {
+    gap: 0.45rem;
+    padding-inline: 0.9rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.07em;
+  }
+}
+
+@media (min-width: 68.75em) and (max-width: 74.999em) {
+  .nav-list {
+    gap: 0.85rem 1rem;
+  }
+
+  .nav-list a {
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+  }
+
+  .btn.btn--header {
+    gap: 0.5rem;
+    padding-inline: 1rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
   }
 }
 
@@ -4278,5 +4317,1723 @@ html.playground-preview-open body {
 
   .learning-next-more {
     grid-column: 2;
+  }
+}
+
+
+/* 20. Web Basics (hero, panduan, toolbar, topik, kode, hasil, latihan) ------ */
+/* Halaman web-basics.html memakai pola editorial TDL yang sama: garis tipis,
+   blok navy/teal, label mono, dan aksen serif. Semua interaksi tetap berjalan
+   tanpa JavaScript karena topik memakai <details>/<summary> native. */
+
+/* ---------- Hero & aksi ---------- */
+.wb-head .page-title {
+  max-width: 17ch;
+}
+
+.wb-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.wb-head-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+  width: 100%;
+  max-width: 38rem;
+  margin-top: 0.35rem;
+}
+
+.wb-head-stats > div {
+  padding: 0.65rem 0 0.6rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.wb-head-stats dt {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wb-head-stats dd {
+  margin: 0.12rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-navy);
+}
+
+@media (min-width: 40em) {
+  .wb-head-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Panduan singkat (pita navy) ---------- */
+.wb-guide {
+  --ink: var(--color-paper);
+  --ink-soft: var(--color-teal);
+  --muted: rgba(215, 232, 233, 0.76);
+  --line: rgba(215, 232, 233, 0.2);
+  --line-strong: rgba(215, 232, 233, 0.4);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  background: var(--color-navy);
+  color: var(--color-paper);
+}
+
+.wb-guide .kicker::before {
+  background: var(--color-teal);
+}
+
+.wb-guide .kicker-num {
+  color: var(--color-teal);
+}
+
+.wb-guide-head {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.wb-guide-head h2 {
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.65rem, 3.4vw, 2.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--color-paper);
+  text-wrap: balance;
+}
+
+.wb-guide-head .serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  color: var(--color-teal);
+}
+
+.wb-guide-steps {
+  display: grid;
+  margin: clamp(1.4rem, 3vw, 2rem) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-strong);
+}
+
+.wb-guide-steps li {
+  padding: 1rem 0 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.wb-guide-steps li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.wb-guide-num {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  color: var(--color-teal);
+}
+
+.wb-guide-steps h3 {
+  margin-bottom: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--color-paper);
+}
+
+.wb-guide-steps p {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: rgba(215, 232, 233, 0.8);
+}
+
+.wb-guide-steps strong {
+  color: var(--color-teal);
+}
+
+@media (min-width: 56.25em) {
+  .wb-guide-head {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    align-items: end;
+    gap: 1.5rem;
+  }
+
+  .wb-guide-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--line);
+  }
+
+  .wb-guide-steps li {
+    padding: 1.1rem 1.5rem 1.2rem 0;
+    border-bottom: 0;
+  }
+
+  .wb-guide-steps li + li {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--line);
+  }
+}
+
+/* ---------- Pustaka materi & toolbar pencarian ---------- */
+.wb-library {
+  padding-top: clamp(2.75rem, 6vw, 4.5rem);
+}
+
+.wb-toolbar {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(1.75rem, 4vw, 2.5rem);
+  padding: clamp(1rem, 2.5vw, 1.4rem);
+  border: 1px solid var(--color-navy);
+  background: #fbfcfa;
+  box-shadow: 0.45rem 0.45rem 0 var(--color-teal);
+}
+
+.wb-search-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-navy);
+}
+
+.wb-search-field {
+  position: relative;
+}
+
+.wb-search-mark {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  width: 0.72rem;
+  height: 0.72rem;
+  margin-top: -0.48rem;
+  border: 2px solid var(--color-navy);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.wb-search-mark::after {
+  content: "";
+  position: absolute;
+  right: -0.36rem;
+  bottom: -0.18rem;
+  width: 0.38rem;
+  height: 2px;
+  background: var(--color-navy);
+  transform: rotate(45deg);
+}
+
+.wb-search-input {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 4.4rem 0.65rem 2.55rem;
+  border: 1px solid var(--color-navy);
+  border-radius: 0;
+  background: #ffffff;
+  color: var(--color-navy);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wb-search-input::-webkit-search-cancel-button,
+.wb-search-input::-webkit-search-decoration {
+  display: none;
+}
+
+.wb-search-input::placeholder {
+  color: #5b6f7f;
+  opacity: 1;
+}
+
+.wb-search-input:hover {
+  background: #f6fbfa;
+}
+
+.wb-search-input:focus {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 2px;
+  background: #ffffff;
+}
+
+.wb-search-clear {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 2.3rem;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-teal);
+  color: var(--color-navy);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.wb-search-clear:hover,
+.wb-search-clear:focus-visible {
+  background: var(--color-navy);
+  color: var(--color-paper);
+}
+
+.wb-filter-group {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.wb-filter-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.wb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.62rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.wb-chip-count {
+  font-size: 0.58rem;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.wb-chip:hover {
+  border-color: var(--color-navy);
+  background: rgba(215, 232, 233, 0.55);
+  color: var(--color-navy);
+}
+
+.wb-chip[aria-pressed="true"] {
+  border-color: var(--color-navy);
+  background: var(--color-navy);
+  color: var(--color-paper);
+}
+
+.wb-chip[aria-pressed="true"] .wb-chip-count {
+  color: var(--color-teal);
+  opacity: 0.9;
+}
+
+.wb-chip[aria-pressed="true"]:hover {
+  background: #0b1f31;
+  color: var(--color-paper);
+}
+
+.wb-toolbar-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 1.25rem;
+  grid-column: 1 / -1;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.wb-result {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--color-charcoal);
+}
+
+.wb-reset {
+  padding: 0.3rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-navy);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-navy);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.wb-reset:hover {
+  color: var(--error);
+  border-color: var(--error);
+}
+
+@media (min-width: 40em) {
+  .wb-filter-group {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+
+@media (min-width: 56.25em) {
+  .wb-toolbar {
+    grid-template-columns: minmax(16rem, 23rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.65rem 1.75rem;
+  }
+
+  .wb-search {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+
+  .wb-filter-group {
+    grid-column: 2;
+  }
+}
+
+.wb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wb-noscript {
+  margin-top: 1.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--line-strong);
+  background: #ffffff;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-charcoal);
+}
+
+/* ---------- Empty state ---------- */
+.wb-empty {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  margin-top: 1.5rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px dashed var(--line-strong);
+  background: #ffffff;
+}
+
+.wb-empty-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--color-navy);
+}
+
+.wb-empty > p:not(.kicker) {
+  max-width: 52ch;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--color-charcoal);
+}
+
+.wb-empty .btn {
+  margin-top: 0.45rem;
+}
+
+/* ---------- Grup bahasa ---------- */
+.wb-list {
+  margin-top: clamp(2rem, 5vw, 3rem);
+}
+
+.wb-group + .wb-group {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+}
+
+.wb-group-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.9rem 1rem;
+  padding-bottom: 1.05rem;
+}
+
+.wb-group-marker {
+  min-width: 2ch;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  line-height: 0.82;
+  color: var(--color-navy);
+  opacity: 0.24;
+  user-select: none;
+}
+
+.wb-group-copy {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.wb-group-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.65rem, 3.3vw, 2.45rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--color-navy);
+  text-wrap: balance;
+}
+
+.wb-group-title .serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+.wb-group-desc {
+  max-width: 58ch;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--color-charcoal);
+}
+
+.wb-group-topics {
+  border-top: 1px solid var(--color-navy);
+}
+
+/* ---------- Topik (<details> native) ---------- */
+.wb-topic {
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--color-paper);
+}
+
+.wb-topic[open] {
+  background: #fdfdfb;
+}
+
+.wb-topic-trigger {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.85rem;
+  padding: 1.1rem 0.35rem;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 0.2s ease;
+}
+
+.wb-topic-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.wb-topic-trigger:hover {
+  background: rgba(215, 232, 233, 0.42);
+}
+
+.wb-topic[open] > .wb-topic-trigger {
+  background: transparent;
+}
+
+.wb-topic-index {
+  margin-top: 0.15rem;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.wb-topic[open] .wb-topic-index {
+  border-color: var(--color-navy);
+  background: var(--color-navy);
+  color: var(--color-teal);
+}
+
+.wb-topic-heading {
+  display: grid;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.wb-topic-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.22rem, 2.2vw, 1.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--color-navy);
+  text-wrap: balance;
+}
+
+.wb-topic-summary {
+  font-size: clamp(0.88rem, 1.4vw, 0.95rem);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.wb-topic-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  margin-top: 0.2rem;
+}
+
+.wb-badge,
+.wb-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.38rem;
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wb-badge--html {
+  border-color: #9fc6c8;
+  background: var(--color-teal);
+  color: var(--color-navy);
+}
+
+.wb-badge--css {
+  border-color: var(--color-navy);
+  background: var(--color-navy);
+  color: var(--color-paper);
+}
+
+.wb-badge--js {
+  border-color: var(--color-navy);
+  background: transparent;
+  color: var(--color-navy);
+}
+
+.wb-level {
+  padding-left: 0;
+  font-weight: 500;
+  color: var(--color-charcoal);
+}
+
+.wb-level::before {
+  content: "";
+  width: 0.42rem;
+  height: 0.42rem;
+  background: currentColor;
+}
+
+.wb-level--pemula {
+  color: #0b5f6b;
+}
+
+.wb-level--menengah {
+  color: #805315;
+}
+
+.wb-level--lanjutan {
+  color: #7b2f4e;
+}
+
+.wb-topic-time {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wb-topic-icon {
+  position: relative;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-top: 0.1rem;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.wb-topic-icon::before,
+.wb-topic-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.7rem;
+  height: 1.5px;
+  background: var(--color-navy);
+  transform: translate(-50%, -50%);
+  transition: transform 0.25s var(--ease-out), background-color 0.2s ease;
+}
+
+.wb-topic-icon::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.wb-topic-trigger:hover .wb-topic-icon,
+.wb-topic[open] .wb-topic-icon {
+  border-color: var(--color-navy);
+  background: var(--color-navy);
+}
+
+.wb-topic-trigger:hover .wb-topic-icon::before,
+.wb-topic-trigger:hover .wb-topic-icon::after,
+.wb-topic[open] .wb-topic-icon::before,
+.wb-topic[open] .wb-topic-icon::after {
+  background: var(--color-teal);
+}
+
+.wb-topic[open] .wb-topic-icon::after {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.wb-topic-panel {
+  border-top: 1px solid var(--line);
+}
+
+.js .wb-topic-panel {
+  animation: wb-topic-in 0.3s var(--ease-out) both;
+}
+
+@keyframes wb-topic-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wb-topic-inner {
+  padding: 1.2rem 0.35rem clamp(1.4rem, 3.5vw, 2rem);
+}
+
+.wb-topic-layout {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Daftar isi 9 bagian */
+.wb-topic-toc {
+  min-width: 0;
+}
+
+.wb-toc-title {
+  margin-bottom: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wb-toc-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-toc-list a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid var(--line);
+  background: var(--color-paper);
+  color: var(--color-charcoal);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.wb-toc-list a:hover {
+  border-color: var(--color-navy);
+  background: var(--color-teal);
+  color: var(--color-navy);
+}
+
+.wb-toc-num {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.wb-toc-list a:hover .wb-toc-num {
+  color: var(--color-navy);
+}
+
+@media (min-width: 56.25em) {
+  .wb-topic-layout {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .wb-topic-toc {
+    position: sticky;
+    top: calc(var(--header-h) + 1.25rem);
+  }
+
+  .wb-toc-list {
+    grid-template-columns: 1fr;
+    gap: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .wb-toc-list li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .wb-toc-list a {
+    padding: 0.42rem 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .wb-toc-list a:hover {
+    background: transparent;
+    color: var(--color-navy);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.wb-topic-main {
+  display: grid;
+  gap: clamp(1.6rem, 3.2vw, 2.3rem);
+  min-width: 0;
+}
+
+.wb-part {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--line);
+}
+
+.wb-part-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.wb-part-num {
+  padding: 0.08rem 0.32rem;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.wb-part-head h4 {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--color-navy);
+}
+
+/* Teks & kode inline di dalam materi */
+.wb-topic :not(pre) > code {
+  padding: 0.08em 0.32em;
+  border: 1px solid rgba(16, 40, 61, 0.14);
+  background: rgba(16, 40, 61, 0.065);
+  color: var(--color-navy);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+.wb-topic a:not(.btn):not(.text-link):not(.wb-toc-list a, .wb-step-back) {
+  color: var(--color-navy);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.wb-prose {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 72ch;
+}
+
+.wb-prose p {
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: var(--color-charcoal);
+}
+
+.wb-prose strong,
+.wb-uses strong,
+.wb-explain strong,
+.wb-outcome strong,
+.wb-mistakes strong,
+.wb-practice strong {
+  color: var(--color-navy);
+  font-weight: 700;
+}
+
+/* 01 — Nameplate */
+.wb-nameplate {
+  display: grid;
+  gap: 0.85rem;
+  padding: clamp(1.1rem, 2.5vw, 1.5rem);
+  background: var(--color-navy);
+  color: var(--color-paper);
+}
+
+.wb-nameplate-term {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--color-paper);
+  text-wrap: balance;
+}
+
+.wb-nameplate-term em {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.015em;
+  color: var(--color-teal);
+}
+
+.wb-nameplate-term code {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  letter-spacing: -0.02em;
+  color: var(--color-teal);
+}
+
+.wb-nameplate-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem 1.25rem;
+  margin: 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(215, 232, 233, 0.24);
+}
+
+.wb-nameplate-meta dt {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: rgba(215, 232, 233, 0.68);
+}
+
+.wb-nameplate-meta dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--color-paper);
+  overflow-wrap: anywhere;
+}
+
+.wb-nameplate :not(pre) > code {
+  border-color: rgba(215, 232, 233, 0.26);
+  background: rgba(215, 232, 233, 0.14);
+  color: var(--color-paper);
+}
+
+.wb-nameplate-note {
+  padding-top: 0.7rem;
+  border-top: 1px dashed rgba(215, 232, 233, 0.25);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: rgba(215, 232, 233, 0.82);
+}
+
+.wb-nameplate-note code {
+  color: var(--color-teal);
+}
+
+@media (min-width: 40em) {
+  .wb-nameplate-meta {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 03 — Fungsi & kegunaan */
+.wb-uses {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-uses li {
+  padding: 0.72rem 0.9rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--color-navy);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.wb-uses strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.wb-uses span {
+  display: block;
+  font-size: 0.89rem;
+  line-height: 1.62;
+  color: var(--color-charcoal);
+}
+
+@media (min-width: 56.25em) {
+  .wb-uses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+}
+
+.wb-note {
+  max-width: 72ch;
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid var(--color-navy);
+  background: rgba(215, 232, 233, 0.48);
+  font-size: 0.88rem;
+  line-height: 1.66;
+  color: var(--color-charcoal);
+}
+
+/* ---------- Blok kode ---------- */
+.wb-code-stack {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.wb-code {
+  min-width: 0;
+  border: 1px solid #081826;
+  background: #0f2538;
+  color: #e8eef1;
+}
+
+.wb-code-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+  padding: 0.5rem 0.65rem 0.5rem 0.8rem;
+  border-bottom: 1px solid rgba(215, 232, 233, 0.16);
+  background: #0b1f31;
+}
+
+.wb-code-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  text-transform: uppercase;
+  color: var(--color-teal);
+}
+
+.wb-code-mark {
+  width: 0.42rem;
+  height: 0.42rem;
+  background: var(--color-teal);
+  flex-shrink: 0;
+}
+
+.wb-code-lang {
+  flex-shrink: 0;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid rgba(215, 232, 233, 0.28);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.09em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: rgba(215, 232, 233, 0.72);
+}
+
+.wb-copy {
+  flex-shrink: 0;
+  min-width: 6.4rem;
+  min-height: 2.1rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid rgba(215, 232, 233, 0.38);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-teal);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.wb-copy:hover,
+.wb-copy:focus-visible {
+  border-color: var(--color-teal);
+  background: var(--color-teal);
+  color: var(--color-navy);
+}
+
+.wb-copy.is-copied {
+  border-color: #a8ddb5;
+  background: #a8ddb5;
+  color: #0f2b1e;
+}
+
+.wb-copy.is-failed {
+  border-color: #f5a97f;
+  background: transparent;
+  color: #f5a97f;
+}
+
+.wb-code-body {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  background: #0f2538;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wb-code-lines {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: none;
+  padding: 0.9rem 0.65rem 0.95rem 0.75rem;
+  border-right: 1px solid rgba(215, 232, 233, 0.13);
+  background: #0c2032;
+  color: rgba(215, 232, 233, 0.4);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+  pointer-events: none;
+}
+
+.wb-code-pre {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.9rem 1rem 0.95rem;
+  background: transparent;
+  color: #e8eef1;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+  tab-size: 2;
+  white-space: pre;
+  overflow: visible;
+}
+
+.wb-code-pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: inherit;
+}
+
+.wb-code-pre:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: -2px;
+}
+
+.wb-code .tok-comment { color: #7c97ab; }
+.wb-code .tok-tag { color: #8fd3d6; }
+.wb-code .tok-meta,
+.wb-code .tok-doctype { color: #f2a7c3; }
+.wb-code .tok-attr { color: #e8c987; }
+.wb-code .tok-string { color: #a8ddb5; }
+.wb-code .tok-keyword { color: #f2a7c3; }
+.wb-code .tok-boolean { color: #f5a97f; }
+.wb-code .tok-number { color: #f0cf8e; }
+.wb-code .tok-function { color: #c9b8ff; }
+.wb-code .tok-builtin { color: #9cc9ff; }
+.wb-code .tok-property { color: #8fd3d6; }
+.wb-code .tok-selector { color: #e8c987; }
+.wb-code .tok-atrule { color: #f2a7c3; }
+.wb-code .tok-operator,
+.wb-code .tok-punct { color: #a9becf; }
+.wb-code .tok-regex { color: #f5a97f; }
+.wb-code .tok-variable { color: #b7e6e8; }
+
+/* Coba di Playground */
+.wb-example-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1.1rem;
+}
+
+.wb-example-actions .wb-try {
+  min-height: 2.75rem;
+}
+
+.wb-example-actions p {
+  flex: 1 1 15rem;
+  max-width: 44ch;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  line-height: 1.65;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* 06 — Penjelasan baris */
+.wb-explain {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.wb-explain li {
+  display: grid;
+  gap: 0.2rem 0.9rem;
+  padding: 0.72rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.wb-explain-ref {
+  padding-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--color-navy);
+}
+
+.wb-explain p {
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: var(--color-charcoal);
+}
+
+@media (min-width: 44em) {
+  .wb-explain li {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+}
+
+/* 07 — Gambaran hasil */
+.wb-outcome {
+  border: 1px solid var(--color-navy);
+  background: #ffffff;
+}
+
+.wb-outcome-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.48rem 0.8rem;
+  background: var(--color-navy);
+  color: var(--color-teal);
+}
+
+.wb-outcome-dots {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.wb-outcome-dots span {
+  width: 0.42rem;
+  height: 0.42rem;
+  border: 1px solid rgba(215, 232, 233, 0.7);
+}
+
+.wb-outcome-dots span:first-child {
+  border-color: var(--color-teal);
+  background: var(--color-teal);
+}
+
+.wb-outcome-title {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.wb-outcome-body {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem 1rem;
+}
+
+.wb-outcome-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-outcome-list li {
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: 0.93rem;
+  line-height: 1.66;
+  color: var(--color-charcoal);
+}
+
+.wb-outcome-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--color-navy);
+}
+
+.wb-outcome-note {
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--line-strong);
+  font-size: 0.85rem;
+  line-height: 1.62;
+  color: var(--muted);
+}
+
+/* 08 — Kesalahan umum */
+.wb-mistakes {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-mistakes li {
+  display: grid;
+  gap: 0.38rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--error);
+  background: #ffffff;
+}
+
+.wb-mistakes li > p {
+  font-size: 0.9rem;
+  line-height: 1.66;
+  color: var(--color-charcoal);
+}
+
+.wb-mistakes .wb-mistake-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.5rem;
+  color: var(--color-navy);
+  font-weight: 600;
+}
+
+.wb-mistake-tag {
+  flex-shrink: 0;
+  padding: 0.06rem 0.35rem;
+  border: 1px solid rgba(138, 46, 28, 0.32);
+  background: var(--error-bg);
+  color: var(--error);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+/* 09 — Latihan */
+.wb-practice {
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(1rem, 2.5vw, 1.3rem);
+  border: 1px solid var(--color-navy);
+  background: var(--color-teal);
+}
+
+.wb-practice-task {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.05rem, 1.9vw, 1.25rem);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--color-navy);
+}
+
+.wb-practice-steps {
+  display: grid;
+  gap: 0.42rem;
+  margin: 0;
+  padding-left: 1.4rem;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: #1d364b;
+}
+
+.wb-practice-steps li::marker {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-navy);
+}
+
+.wb-practice :not(pre) > code {
+  border-color: rgba(16, 40, 61, 0.2);
+  background: rgba(255, 255, 255, 0.56);
+}
+
+.wb-hint {
+  border: 1px solid rgba(16, 40, 61, 0.28);
+  background: rgba(255, 255, 255, 0.64);
+}
+
+.wb-hint summary {
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--color-navy);
+  list-style: none;
+}
+
+.wb-hint summary::-webkit-details-marker {
+  display: none;
+}
+
+.wb-hint summary::before {
+  content: "+";
+  display: inline-block;
+  width: 1.1rem;
+}
+
+.wb-hint[open] summary::before {
+  content: "–";
+}
+
+.wb-hint summary:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.wb-hint p {
+  padding: 0 0.7rem 0.7rem 1.8rem;
+  font-size: 0.88rem;
+  line-height: 1.66;
+  color: var(--color-charcoal);
+}
+
+.wb-practice-more {
+  margin-top: 0.1rem;
+}
+
+.wb-practice .text-link {
+  color: var(--color-navy);
+}
+
+/* Navigasi sebelumnya / berikutnya */
+.wb-topic-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.55rem 0.75rem;
+  margin-top: clamp(1.4rem, 3vw, 2rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.wb-step {
+  display: grid;
+  gap: 0.12rem;
+  flex: 1 1 calc(50% - 0.45rem);
+  min-width: 0;
+  max-width: calc(50% - 0.45rem);
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.wb-step:hover {
+  border-color: var(--color-navy);
+  background: rgba(215, 232, 233, 0.55);
+}
+
+.wb-step--next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.wb-step-dir {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wb-step-title {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.84rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-navy);
+}
+
+.wb-step-back {
+  order: 3;
+  flex: 1 1 100%;
+  padding: 0.3rem 0;
+  color: var(--color-navy);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-transform: uppercase;
+}
+
+.wb-step-back:hover {
+  color: var(--charcoal, var(--color-charcoal));
+}
+
+@media (min-width: 56.25em) {
+  .wb-step {
+    flex: 0 1 15rem;
+    max-width: 45%;
+  }
+
+  .wb-step-back {
+    order: 0;
+    flex: 0 1 auto;
+    align-self: center;
+    padding: 0.3rem 0.5rem;
+  }
+}
+
+/* ---------- Banner preset & callout Learning ---------- */
+.playground-preset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--color-navy);
+  background: var(--color-teal);
+  color: var(--color-navy);
+}
+
+.playground-preset-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  min-width: 0;
+}
+
+.playground-preset-label {
+  padding: 0.12rem 0.4rem;
+  background: var(--color-navy);
+  color: var(--color-teal);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.playground-preset-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--color-navy);
+}
+
+.playground-preset .playground-preset-back {
+  flex-shrink: 0;
+  color: var(--color-navy);
+  font-size: 0.62rem;
+  border-bottom-color: var(--color-navy);
+  white-space: nowrap;
+}
+
+.learning-callout {
+  display: grid;
+  gap: 0.85rem;
+  justify-items: start;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--color-navy);
+  background: var(--color-teal);
+}
+
+.learning-callout-copy {
+  display: grid;
+  gap: 0.28rem;
+}
+
+.learning-callout-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-navy);
+}
+
+.learning-callout-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: var(--color-navy);
+}
+
+.learning-callout-text {
+  font-size: 0.88rem;
+  line-height: 1.64;
+  color: var(--color-charcoal);
+}
+
+.learning-callout .btn {
+  min-height: 2.75rem;
+}
+
+@media (min-width: 40em) {
+  .learning-callout {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.1rem;
+  }
+}
+
+/* Kursi roda / reduce motion: animasi panel dimatikan (aturan global 18
+   sudah menangani durasi; ini menjaga agar panel tidak berkedip). */
+@media (prefers-reduced-motion: reduce) {
+  .js .wb-topic-panel {
+    animation: none;
   }
 }

@@ -29,14 +29,16 @@ tajug-digital-lab/
 ├── index.html        # Beranda: hero editorial, tagline band, filosofi, bidang (bento), jurnal proyek (filter), learning journal (akordeon), timeline, CTA
 ├── about.html        # Tentang: cerita + dropcap, fakta, visi & misi, prinsip (baris hover-invert), timeline
 ├── learning.html     # Learning: enam bidang belajar yang bisa dibuka-tutup (akordeon) + pendekatan
+├── web-basics.html   # Web Basics: pusat materi HTML, CSS, JavaScript (33 topik × 9 bagian) dengan pencarian, filter, salin kode, dan tautan Playground
 ├── projects.html     # Proyek: legenda status, jurnal yang bisa difilter (termasuk empty state jujur)
 ├── knowledge.html    # Knowledge: jurnal belajar (akordeon), empat kategori dokumentasi, prinsip penulisan
 ├── join.html         # Join Us: siapa yang bisa bergabung, kanal kontak, formulir dengan validasi inline
-├── playground.html   # Code Playground: editor HTML/CSS/JavaScript, live preview iframe, materi "Apa yang sedang kamu pelajari?"
+├── playground.html   # Code Playground: editor HTML/CSS/JavaScript, live preview iframe, preset materi Web Basics
 ├── css/
 │   └── styles.css    # Seluruh tampilan, dikelompokkan per bagian bernomor
 ├── js/
 │   ├── config.js     # Konfigurasi kontak & tujuan formulir (tempat edit utama)
+│   ├── playground-examples.js # Registry 33 preset contoh Playground untuk tautan ?contoh=
 │   └── main.js       # Semua interaksi (lihat penjelasan di bawah)
 ├── assets/
 │   └── favicon.svg   # Ikon monogram TDL
@@ -90,18 +92,57 @@ window.TDL_CONFIG = {
 
 ---
 
+## Web Basics (`web-basics.html`)
+
+Halaman ke-04 di navigasi: pusat pembelajaran **HTML, CSS, dan JavaScript** untuk pemula, terhubung ke semua halaman lain dan ke Playground. Seluruh materi berupa **HTML statis** di `web-basics.html` (tidak dirakit JavaScript saat halaman dibuka), sehingga tetap terbaca tanpa JavaScript.
+
+### Materi
+
+- **33 topik** dalam tiga bahasa: **8 HTML** (struktur dasar; `html`/`head`/`body`; heading & paragraf; link & gambar; list & tabel; form & input; semantic HTML; attributes), **13 CSS** (syntax; selector; property & value; color & background; margin & padding; border & box model; width & height; display; flexbox & grid; position; responsive design; pseudo-class & pseudo-element; transition & animation), dan **12 JavaScript** (variabel; tipe data; operator; conditional; loop; function; array & object; DOM; event listener; manipulasi HTML; validasi form; asynchronous JavaScript).
+- **Tingkat kesulitan:** Pemula (20), Menengah (11), Lanjutan (2).
+- Setiap topik dibungkus `<details class="wb-topic">` dan memuat **9 bagian berurutan** dengan id stabil `<slug>-01` … `<slug>-09`: nama elemen/konsep; pengertian sederhana; fungsi & kegunaan; syntax dasar; contoh kode; penjelasan kode baris demi baris; gambaran hasil saat dijalankan; kesalahan umum; latihan sederhana.
+- Setiap topik punya **dua tautan ke Playground** (`playground.html?contoh=<slug>`) — satu di bagian contoh, satu di bagian latihan — sehingga pengunjung bisa langsung mencoba kode yang sedang dipelajari.
+
+### Fitur interaktif
+
+- **Pencarian materi** (`[data-wb-search]`): beberapa kata dipisah spasi harus cocok semua; tombol bersih dan `Escape` mengosongkan pencarian; fokus kembali ke kolom.
+- **Filter bahasa** (HTML/CSS/JavaScript) dan **filter tingkat** (Pemula/Menengah/Lanjutan) memakai tombol `aria-pressed`; penghitung dan label status diperbarui. Bila tidak ada topik yang cocok, muncul **empty state** dengan tombol reset.
+- **State filter di URL:** `?q=…&bahasa=…&level=…` bisa dibagikan; parameter tidak dikenal diabaikan dan URL dinormalisasi saat halaman dimuat. `hashchange` dan tombol Back/Forward tetap bekerja.
+- **Deep link topik & bagian:** `#<slug>` membuka topiknya, `#<slug>-07` membuka topik lalu menggulir ke bagian 7 dengan offset header sticky. Menutup topik yang sedang menjadi hash akan membersihkan hash; membuka topik lain memperbarui hash tanpa menumpuk riwayat.
+- **Daftar isi 9 bagian** di setiap topik (sticky di desktop, grid ringkas di ponsel) dengan tautan ke tiap bagian.
+- **Tombol salin** di setiap blok kode: memakai `navigator.clipboard.writeText` bila tersedia, lalu fallback `document.execCommand("copy")`; teks yang disalin bersih dari penanda zero-width (`\u200B`) milik lapisan highlight. Tombol berubah menjadi **Tersalin** / **Gagal menyalin** dan mengumumkan hasilnya lewat `[data-wb-live]` (`aria-live="polite"`).
+- **Navigasi sebelumnya/berikutnya** di bagian bawah tiap topik; hanya melompati topik yang sedang terlihat oleh filter, dan selalu fokus ke topik tujuan.
+- **Aksesibilitas:** topik memakai `<details>/<summary>` native (bisa dibuka dengan keyboard), kontrol pencarian berlabel, tombol salin punya `aria-label`, dan panel hasil memakai `role="status"`.
+
+### Integrasi Playground
+
+`web-basics.html` memuat `js/playground-examples.js` sebelum `js/main.js`. Registry `window.TDL_PLAYGROUND_EXAMPLES` berisi 33 preset kurasi; tautan `playground.html?contoh=<slug>` memuat preset ke editor, memilih tab sesuai bahasa contoh, dan menjalankannya (lihat bagian berikut). Tombol **Kembali ke materi** di Playground membawa pengunjung ke `web-basics.html#<slug>`.
+
+### Mengubah materi
+
+`web-basics.html` adalah berkas HTML statis yang panjang (± 10.500 baris); hindari mengeditnya dengan tangan jika memungkinkan. Saat menambah atau mengubah topik, jaga konsistensi:
+
+- Satu topik = satu `<details class="wb-topic" id="<slug>" data-wb-topic data-language="html|css|js" data-level="pemula|menengah|lanjutan">` dengan `summary.wb-topic-trigger` dan panel `.wb-topic-panel`.
+- Sembilan bagian di dalamnya harus ber-id `<slug>-01` … `<slug>-09` dan cocok dengan tautan `.wb-toc-list`.
+- Teks pencarian disimpan di atribut `data-search` (huruf kecil, mencakup istilah dan sinonim).
+- Jika topik dipasangkan dengan preset Playground, tambahkan/ubah entri berslug sama di `js/playground-examples.js` dan tautan `playground.html?contoh=<slug>`.
+- Setiap blok kode perlu `code[data-code-lang]` dengan span token (highlight statis) dan pemisah visual untuk tombol salin; tombol `button[data-wb-copy]` ditempatkan di `.wb-code`.
+
+---
+
 ## Code Playground (`playground.html`)
 
-Halaman ke-06 di navigasi: ruang eksperimen untuk menulis HTML, CSS, dan JavaScript lalu melihat hasilnya langsung di browser.
+Halaman ke-07 di navigasi: ruang eksperimen untuk menulis HTML, CSS, dan JavaScript lalu melihat hasilnya langsung di browser. Playground juga menjadi tujuan semua tombol **Coba di Playground** dari Web Basics.
 
 ### Isi halaman
 
 - **Editor tiga tab + syntax highlighting** — HTML, CSS, JavaScript — masing-masing berupa `<textarea>` monospace dengan nomor baris, status posisi kursor (`Baris x, Kolom y`), dan `Tab` HTML yang alami. Teks tidak membungkus baris (`wrap="off"`) agar kode panjang bisa digulir horizontal tanpa merusak tata letak. Di belakang textarea ada lapisan `<pre><code class="editor-highlight">` yang diwarnai per token (komentar, tag/atribut, selector/properti, kata kunci, string, angka, regex, dan sebagainya) dan diperbarui setiap kali mengetik, menghapus, atau menekan `Reset`.
-- **Tombol Run & Reset** — `Run` menggabungkan isi ketiga editor menjadi satu dokumen lalu memuatnya ke iframe pratinjau; `Reset` mengembalikan ketiga editor ke contoh awal dan langsung menjalankannya. `Ctrl/Cmd + Enter` di dalam editor juga menjalankan kode.
-- **Contoh awal:**
+- **Tombol Run & Reset** — `Run` menggabungkan isi ketiga editor menjadi satu dokumen lalu memuatnya ke iframe pratinjau; `Reset` mengembalikan ketiga editor ke contoh aktif — preset Web Basics bila URL memakai `?contoh=<slug>`, atau contoh bawaan bila tidak — lalu langsung menjalankannya. `Ctrl/Cmd + Enter` di dalam editor juga menjalankan kode.
+- **Contoh awal bawaan (tanpa `?contoh=`):**
   - HTML: `<h1>Halo Dunia</h1><p>Aku sedang belajar membuat website.</p>`
   - CSS: `h1 { color: teal; }`
   - JavaScript: `document.querySelector('h1').textContent = 'Aku berhasil menjalankan JavaScript!';`
+- **Preset Web Basics (`?contoh=<slug>`):** `initPlayground()` membaca `window.TDL_PLAYGROUND_EXAMPLES` dari `js/playground-examples.js` dan hanya menerima slug yang terdaftar di registry. Jika valid, preset mengisi ketiga editor (HTML, CSS, JavaScript), tab awal (HTML/CSS/JavaScript) dipilih sesuai bahasa contoh, editor diisi **sebelum pratinjau pertama** agar tidak berkedip contoh bawaan, lalu kode dijalankan. Banner `[data-playground-preset]` menampilkan judul contoh dan tautan **Kembali ke materi** (`[data-playground-back]`) ke `web-basics.html#<slug>`; status pratinjau menyebut bahwa contoh Web Basics dimuat. `Reset` memulihkan preset dan menjalankannya ulang. Slug yang tidak ada, kosong, atau berbentuk aneh (mis. `__proto__`, `constructor`, path, atau tag) diabaikan dan halaman kembali ke contoh bawaan tanpa menjalankan masukan URL.
 - **Live Preview** — iframe dengan `sandbox="allow-scripts"` (tanpa `allow-same-origin`) dan `referrerpolicy="no-referrer"`. Tombol **Perbesar** membuka pratinjau layar penuh; tombol yang sama berubah menjadi **Perkecil**, dan `Escape` menutupnya lalu mengembalikan fokus ke tombol. `Escape` tetap bekerja saat fokus berada di dalam iframe (iframe mengirim `postMessage` ke halaman induk), dan selama mode penuh fokus dijaga agar tidak keluar dari panel pratinjau.
 - **Panel Console** — berada di bawah Live Preview dan menyatu dengan gaya gelap editor. Menampilkan `console.log`, `console.info`, `console.warn`, `console.error`, error runtime, dan `unhandledrejection` dari kode pengguna; setiap entri memuat jenis (`LOG`/`INFO`/`WARN`/`ERROR`), waktu (`HH:MM:SS`), dan isi yang diserialisasi dengan aman (string, angka, boolean, `null`/`undefined`, array, objek, `Error`, `Map`/`Set`, `Date`, fungsi, simbol, objek melingkar — bukan `[object Object]`). Tombol **Clear** mengosongkan keluaran, indikator status menunjukkan keadaan (`idle`/`running`/`active`/`warn`/error) beserta jumlah pesan, area keluaran menggulir sendiri, dan `Run`/`Reset` selalu membersihkan keluaran lama sebelum menjalankan kode terbaru.
 - **Status pratinjau** — memberi tahu saat contoh awal dijalankan, saat kode diubah tetapi belum dijalankan (pratinjau tidak otomatis berubah), dan setelah `Run` ditekan. Jadi pratinjau hanya diperbarui saat diminta, bukan setiap ketikan.
@@ -111,9 +152,9 @@ Halaman ke-06 di navigasi: ruang eksperimen untuk menulis HTML, CSS, dan JavaScr
 
 1. `initPlayground()` di `js/main.js` membaca nilai ketiga `<textarea>` saat `Run`/`Reset`/`Ctrl+Enter`. **Kode pengguna tidak pernah dieksekusi di dokumen utama**; halaman induk hanya menampilkan teks.
 2. **Syntax highlighting** murni tampilan: `pgTokenizeHtml()`, `pgTokenizeCss()`, dan `pgTokenizeJs()` memecah teks menjadi token, lalu `pgRenderHighlight()` menyusun simpul teks dan `<span class="tok-...">` memakai API DOM (`createElement`, `textContent`, `createTextNode`) — tanpa `innerHTML`, `eval`, atau CDN. Karena itu karakter `<`, `>`, kutip, `&`, dan bahkan `</script>` di editor selalu tampil sebagai teks aman dan tidak pernah menjadi elemen. Lapisan mirror memakai font, padding, `line-height`, dan `tab-size` yang sama dengan textarea; posisi scroll mirror dan gutter disinkronkan dari textarea, sementara nomor baris dihitung ulang di JavaScript.
-3. Dokumen pratinjau dirakit sebagai string lalu dipasang ke `iframe.srcdoc`: `<!DOCTYPE html>` + `<head>` charset/viewport + skrip penjaga + `<style>` berisi CSS + `<body>` berisi HTML + `<script>` berisi JavaScript. Skrip penjaga ditanam dari fungsi `previewErrorGuard()` (`previewErrorGuard.toString()`), bukan dari HTML pengguna.
+3. Dokumen pratinjau dirakit sebagai string lalu dipasang ke `iframe.srcdoc`: `<!DOCTYPE html>` + `<head>` charset/viewport + skrip penjaga + skrip jembatan form + `<style>` berisi CSS + `<body>` berisi HTML + `<script>` berisi JavaScript. Kedua skrip ditanam dari fungsi mandiri (`previewErrorGuard.toString()` dan `previewFormBridge.toString()`), bukan dari HTML pengguna.
 4. Setiap kemunculan `</script` di JavaScript dan `</style` di CSS di-escape (`<\/script`, `<\/style`) agar kode pengguna tidak bisa "keluar" dari bloknya dan merusak susunan dokumen.
-5. Iframe hanya diberi `sandbox="allow-scripts"`. Karena `allow-same-origin` tidak diberikan, iframe berjalan dengan origin opaque: tidak bisa membaca DOM, cookie, atau penyimpanan halaman utama. Sebaliknya halaman utama juga tidak bisa menyentuh isi iframe. Pesan dan kode tidak pernah dikirim ke server (tidak ada `fetch`/XHR).
+5. Iframe hanya diberi `sandbox="allow-scripts"`. Karena `allow-same-origin` tidak diberikan, iframe berjalan dengan origin opaque: tidak bisa membaca DOM, cookie, atau penyimpanan halaman utama. Sebaliknya halaman utama juga tidak bisa menyentuh isi iframe. Pesan dan kode tidak pernah dikirim ke server (tidak ada `fetch`/XHR). Karena `allow-forms` juga tidak diberikan, browser memblokir pengiriman form bawaan sebelum event `submit` muncul; `previewFormBridge()` menutup celah belajar ini dengan menjalankan validasi bawaan (`checkValidity`/`reportValidity` kecuali `novalidate`), lalu mengirim `SubmitEvent` yang bisa dibatalkan (`preventDefault()`) tanpa pernah menavigasi iframe. Jembatan ini menangani klik tombol submit dan tombol Enter di input; pengiriman form sungguhan tetap tidak mungkin terjadi di dalam pratinjau. `sandbox` tidak boleh ditambah `allow-forms` atau `allow-same-origin` tanpa meninjau ulang risiko keamanannya.
 6. **Console guard** di dalam iframe membungkus `console.log/info/warn/error` tanpa membuang fungsi aslinya: setiap panggilan diserialisasi, dikirim ke halaman induk, lalu diteruskan ke `console` asli. Guard juga menangkap `error` runtime (termasuk error sintaks) dan `unhandledrejection`; pesan kesalahan tetap ditampilkan sebagai bilah merah di bagian bawah pratinjau. Pesan dikirim dengan `parent.postMessage({ type: 'tdl-playground-console', level, text, time }, '*')` dan dipotong maksimal 6.000 karakter.
 7. Halaman induk memakai satu listener `window.message`. Untuk pesan Console, sumber wajib `event.source === previewFrame.contentWindow`; data wajib objek biasa dengan `type === 'tdl-playground-console'`, `level` salah satu dari `log`/`info`/`warn`/`error`, `text` berupa string, dan `time` (bila ada) angka terhingga. Pesan dari iframe lain, dari halaman induk sendiri, atau berstruktur salah diabaikan. Teks entri dirender lewat `textContent` (bukan `innerHTML`), dibatasi 8.000 karakter, dan hanya 200 entri terbaru yang disimpan di DOM. Pesan `Escape` dari iframe hanya diterima saat pratinjau diperbesar dan tetap harus berasal dari iframe pratinjau.
 8. `Clear` mengosongkan area keluaran dan mereset indikator; `Run`, `Reset`, dan `Ctrl/Cmd + Enter` memanggil `runPreview()` yang selalu membersihkan Console sebelum memuat `srcdoc` baru, sehingga keluaran lama tidak tercampur dengan hasil kode terbaru.
@@ -123,9 +164,29 @@ Halaman ke-06 di navigasi: ruang eksperimen untuk menulis HTML, CSS, dan JavaScr
 
 Edit objek `SAMPLE` di dalam `initPlayground()` (`js/main.js`) dan samakan nilai awal ketiga `<textarea>` di `playground.html`. Jika ingin menambah bahasa atau tab baru, tambahkan tombol `[data-editor-tab]`, panel `[data-editor-panel]`, textarea `[data-editor]`, dan gutter `[data-editor-gutter]` dengan kunci yang sama, lalu daftarkan kuncinya di `initPlayground()`.
 
+Untuk menambah atau mengubah preset Web Basics, sunting `js/playground-examples.js` (objek `window.TDL_PLAYGROUND_EXAMPLES`):
+
+```js
+window.TDL_PLAYGROUND_EXAMPLES = {
+  "slug-topik": {
+    title: "Judul yang tampil di banner",
+    language: "html",            // html | css | js
+    level: "Pemula",             // metadata
+    tab: "html",                 // tab yang dibuka: html | css | js
+    html: "<section>…</section>",
+    css: "body { … }",
+    js: "// kode contoh",
+    back: "web-basics.html#slug-topik"
+  }
+};
+```
+
+Kunci objek harus sama dengan `slug` topik di `web-basics.html` (huruf kecil, angka, tanda hubung) dan `back` harus menunjuk ke topik asal. Registry ini dimuat di `web-basics.html` dan `playground.html` sebelum `js/main.js`. Parameter URL hanya dipakai untuk **mencari kunci** di registry — tidak pernah berisi kode pengguna.
+
 ### Keterbatasan yang disengaja
 
-- Tidak ada penyimpanan kode di browser (tanpa `localStorage`) dan tidak ada berbagi lewat URL — memuat ulang halaman mengembalikan contoh awal.
+- Tidak ada penyimpanan kode pengguna di browser (tanpa `localStorage`) dan tidak ada berbagi kode pengguna lewat URL. URL `?contoh=<slug>` hanya memilih preset kurasi dari `js/playground-examples.js`; memuat ulang tanpa slug mengembalikan contoh awal, sedangkan memuat ulang dengan slug mengembalikan preset tersebut.
+- Pengiriman form sungguhan tidak terjadi di pratinjau: `sandbox="allow-scripts"` tanpa `allow-forms` memblokir navigasi form. Event `submit` tetap bisa dilatih lewat `previewFormBridge()`, tetapi `form.submit()` atau pengiriman ke server tidak akan berjalan; pelajaran yang membutuhkan backend (mis. `fetch` ke API nyata) tetap membutuhkan lingkungan terpisah.
 - Pratinjau memakai gaya bawaan browser (latar putih, margin default) dan tidak mewarisi font situs, karena tujuannya menampilkan hasil seperti halaman HTML biasa.
 - Syntax highlighting adalah penanda token ringan berbasis heuristik, bukan parser bahasa penuh: isi ekspresi `${...}` di dalam template literal diwarnai sebagai string, deteksi regex memakai heuristik token sebelumnya, dan aturan CSS bersarang/at-rule yang kompleks bisa kurang presisi. Tidak ada library editor eksternal, pelengkapan otomatis, atau pewarnaan kurung; editor tetap textarea asli agar cepat dan ramah keyboard Android.
 - Console hanya mencerminkan `console.log/info/warn/error`, error runtime, dan `unhandledrejection`; metode lain seperti `console.table`, `console.time`, `console.trace`, atau `console.clear` tidak ditampilkan di panel (tetap berjalan di console asli browser). Nomor baris/kolom pada pesan error mengacu pada dokumen pratinjau gabungan, bukan nomor baris editor. Pesan dipotong 6.000 karakter di guard dan 8.000 karakter di halaman induk; hanya 200 entri terbaru yang dipertahankan. Kode pengguna di dalam iframe dapat memanggil `parent.postMessage` langsung dengan bentuk pesan Console yang valid; pesan itu tetap divalidasi dan dirender sebagai teks inert, tidak pernah dieksekusi.
@@ -168,9 +229,9 @@ Setiap tahap terdiri dari satu tombol `role="tab"` (dengan `id`, `aria-controls`
 
 ### `css/styles.css`
 
-Disusun dalam 19 bagian bernomor yang diberi komentar: token desain; reset & dasar; utilitas tata letak/kicker/section head/reveal; header & navigasi mobile; tombol & tautan; hero & tagline band; filosofi; bidang teknologi (bento); jurnal proyek/filter/status/empty state; akordeon; timeline interaktif; page head & CTA band; about (cerita, fakta, visi-misi, prinsip); daftar kategori & langkah; Join (grid, daftar, formulir & validasi); footer editorial; pelengkap komponen; animasi & `prefers-reduced-motion`; **Code Playground** (editor, gutter nomor baris, lapisan syntax highlighting `.editor-highlight` + kelas token `.tok-*`, tab bahasa, pratinjau, panel Console `.console-*`, mode perbesar, dan bagian materi "Apa yang sedang kamu pelajari?").
+Disusun dalam 20 bagian bernomor yang diberi komentar: token desain; reset & dasar; utilitas tata letak/kicker/section head/reveal; header & navigasi mobile; tombol & tautan; hero & tagline band; filosofi; bidang teknologi (bento); jurnal proyek/filter/status/empty state; akordeon; timeline interaktif; page head & CTA band; about (cerita, fakta, visi-misi, prinsip); daftar kategori & langkah; Join (grid, daftar, formulir & validasi); footer editorial; pelengkap komponen; animasi & `prefers-reduced-motion`; **Code Playground** (editor, gutter nomor baris, lapisan syntax highlighting `.editor-highlight` + kelas token `.tok-*`, tab bahasa, pratinjau, panel Console `.console-*`, mode perbesar, banner preset `.playground-preset`, dan bagian materi "Apa yang sedang kamu pelajari?"); **Web Basics** (hero, panduan singkat, toolbar pencarian, chip filter bahasa/tingkat, grup topik, `<details>` topik + TOC sticky, blok kode + tombol salin, penjelasan baris, hasil, kesalahan umum, latihan, navigasi prev/next, empty state, callout Learning `.learning-callout`, dan penyesuaian ponsel).
 
-Catatan navigasi: `.brand-meta` (teks "Learn. Experiment. Create." di header) baru tampil mulai `64em` (1024px) agar enam tautan navigasi tetap muat tanpa bertabrakan pada lebar 900–1023px. Menu overlay mobile tetap dipakai di bawah `56.25em` (900px).
+Catatan navigasi: navigasi sekarang memuat **tujuh tautan** (Beranda, Tentang, Learning, Web Basics, Proyek, Knowledge, Playground). Di desktop menengah `56.25em–74.999em` (900–1199px) tautan dan jaraknya dirapatkan lewat media query agar muat satu baris. `.brand-meta` (teks "Learn. Experiment. Create." di header) baru tampil mulai `75em` (1200px) supaya tidak berebut ruang dengan tautan di 900–1199px. Menu overlay mobile tetap dipakai di bawah `56.25em` (900px).
 
 Detail kecil yang perlu diketahui saat menyunting:
 
@@ -181,7 +242,7 @@ Detail kecil yang perlu diketahui saat menyunting:
 
 ### `js/main.js`
 
-Satu IIFE (`"use strict"`) berisi sepuluh modul kecil yang dijalankan setelah DOM siap:
+Satu IIFE (`"use strict"`) berisi sebelas modul kecil yang dijalankan setelah DOM siap:
 
 1. **`initCurrentYear()`** — mengisi `[data-current-year]` dengan tahun berjalan.
 2. **`initHeaderScrollState()`** — menambah class `.is-scrolled` pada `[data-header]` setelah halaman digulir, memunculkan garis bawah header.
@@ -200,9 +261,10 @@ Satu IIFE (`"use strict"`) berisi sepuluh modul kecil yang dijalankan setelah DO
    - Setelah error muncul, field divalidasi ulang saat diketik/diubah; `blur` pada field terisi juga memvalidasi.
    - Ringkasan `[data-form-message]` memakai `data-tone="warning|error|success"`.
    - Saat valid dan ada email tujuan (`joinRecipientEmail` atau `contact.email`), `mailto:` dibuka dengan subjek dan isi pesan yang sudah terisi.
-10. **`initPlayground()`** — hanya aktif bila ada `[data-playground]` (halaman Playground). Mengelola tab HTML/CSS/JavaScript (klik + keyboard panah/Home/End), gutter nomor baris, status posisi kursor, status "kode berubah" saat editor disunting, syntax highlighting mirror (`pgTokenizeHtml/Css/Js` + `pgRenderHighlight`), sinkronisasi scroll mirror/gutter, panel Console (`previewErrorGuard` di iframe + validasi `postMessage` di induk, tombol `Clear`), `Run`/`Reset`/`Ctrl+Enter`, tombol perbesar pratinjau (`Escape` menutup dan mengembalikan fokus), serta perakitan dokumen `srcdoc` untuk iframe ber-sandbox. Detail keamanan dan keterbatasannya ada di bagian **Code Playground** di atas.
+10. **`initPlayground()`** — hanya aktif bila ada `[data-playground]` (halaman Playground). Mengelola tab HTML/CSS/JavaScript (klik + keyboard panah/Home/End), gutter nomor baris, status posisi kursor, status "kode berubah" saat editor disunting, syntax highlighting mirror (`pgTokenizeHtml/Css/Js` + `pgRenderHighlight`), sinkronisasi scroll mirror/gutter, panel Console (`previewErrorGuard` di iframe + validasi `postMessage` di induk, tombol `Clear`), `Run`/`Reset`/`Ctrl+Enter`, tombol perbesar pratinjau (`Escape` menutup dan mengembalikan fokus), serta perakitan dokumen `srcdoc` untuk iframe ber-sandbox. Bila URL membawa `?contoh=<slug>` yang ada di `window.TDL_PLAYGROUND_EXAMPLES`, preset menggantikan `SAMPLE` sebagai contoh aktif: mengisi editor sebelum run pertama, memilih tab sesuai bahasa, menjalankan pratinjau, menampilkan banner + tautan kembali, dan dibawa kembali oleh `Reset`. `previewFormBridge()` disisipkan ke dokumen pratinjau agar event `submit` form tetap bisa dilatih tanpa menavigasi iframe. Detail keamanan dan keterbatasannya ada di bagian **Code Playground** di atas.
+11. **`initWebBasics()`** — hanya aktif bila ada `[data-wb-page]` dan `[data-wb-toolbar]` (halaman Web Basics). Membaca state URL (`q`, `bahasa`, `level`) lalu menormalkannya, menjalankan pencarian multi-kata atas `data-search` + id topik, filter bahasa/tingkat dengan `aria-pressed`, menghitung status dan menampilkan empty state/reset, menandai grup bahasa yang masih punya topik terlihat, serta memperbarui URL dengan `history.replaceState`. Menangani tombol salin (`navigator.clipboard.writeText` + fallback `execCommand`, membersihkan `\u200B`, mengumumkan lewat `[data-wb-live]`), `Escape` untuk membersihkan pencarian, hash topik/bagian (`<slug>` dan `<slug>-01…-09`, termasuk `hashchange`/`popstate`), membuka `<details>` tujuan, menggulir ke bawah header sticky, dan tombol prev/next yang hanya melompati topik terlihat. Detail perilakunya ada di bagian **Web Basics** di atas.
 
-Tanpa JavaScript, `<head>` tidak memasang class `.js`, sehingga `[data-reveal]` tidak disembunyikan, panel akordeon tetap terbuka (terlihat), dan `<noscript>` menampilkan navigasi sebagai baris tautan biasa. Menu mobile, filter, dan editor Playground tentu membutuhkan JavaScript.
+Tanpa JavaScript, `<head>` tidak memasang class `.js`, sehingga `[data-reveal]` tidak disembunyikan, panel akordeon tetap terbuka (terlihat), dan `<noscript>` menampilkan navigasi sebagai baris tautan biasa. Di Web Basics, topik `<details>` tetap bisa dibuka-tutup sendiri dan seluruh materi terbaca; pencarian, filter, tombol salin, dan navigasi prev/next tentu membutuhkan JavaScript. Menu mobile, filter proyek, dan editor Playground juga membutuhkan JavaScript.
 
 ---
 
@@ -219,9 +281,14 @@ Tanpa JavaScript, `<head>` tidak memasang class `.js`, sehingga `[data-reveal]` 
 | Timeline interaktif | Beranda (`#perjalanan`), `about.html` | `role="tab"`, keyboard, tombol prev/next, penghitung |
 | Tautan kontak dinamis | Footer semua halaman, `join.html` | `js/config.js` → `initContactLinks()` |
 | Validasi formulir minat | `join.html` | Inline error, `aria-invalid`, penghitung karakter, draf `mailto:` |
+| Materi Web Basics: 33 topik × 9 bagian | `web-basics.html` | `<details class="wb-topic">` native, TOC 9 bagian, penjelasan baris, hasil, kesalahan, latihan |
+| Pencarian, filter bahasa/tingkat, state URL | `web-basics.html` | `[data-wb-search]`, `[data-wb-language]`, `[data-wb-level]`, `[data-wb-reset]`, URL `?q=&bahasa=&level=` dinormalisasi |
+| Salin kode | `web-basics.html` | Tombol `[data-wb-copy]` per blok; clipboard API + fallback `execCommand`; umpan balik `Tersalin`/`Gagal menyalin` + `[data-wb-live]` |
+| Hash topik/bagian + prev/next | `web-basics.html` | `#<slug>`, `#<slug>-01…-09`, `hashchange`/`popstate`, buka `<details>` dan gulir ke bawah header; tombol `[data-wb-prev]`/`[data-wb-next]` |
 | Editor kode 3 tab + nomor baris + syntax highlighting | `playground.html` | `[data-editor-tab]`, `[data-editor]`, gutter `[data-editor-gutter]`, mirror `[data-editor-highlight]` (tokenizer lokal, DOM aman, scroll tersinkron), posisi kursor |
-| Run / Reset + `Ctrl/Cmd + Enter` | `playground.html` | Merakit dokumen `srcdoc` dari ketiga editor dan membersihkan Console; Reset memulihkan `SAMPLE` lalu menjalankannya |
-| Live preview terisolasi | `playground.html` | `iframe[sandbox="allow-scripts"]` tanpa `allow-same-origin`; error JS pengguna tampil di dalam iframe dan di Console |
+| Run / Reset + `Ctrl/Cmd + Enter` | `playground.html` | Merakit dokumen `srcdoc` dari ketiga editor dan membersihkan Console; Reset memulihkan contoh aktif (`SAMPLE` atau preset) lalu menjalankannya |
+| Preset Web Basics | `playground.html?contoh=<slug>`, `web-basics.html` | Registry `js/playground-examples.js`; isi editor + tab awal + run, banner `[data-playground-preset]`, tautan kembali `[data-playground-back]`; slug invalid kembali ke contoh awal |
+| Live preview terisolasi | `playground.html` | `iframe[sandbox="allow-scripts"]` tanpa `allow-same-origin`; `previewErrorGuard()` menangkap error/output; `previewFormBridge()` meneruskan klik/Enter submit menjadi event `submit` yang bisa dibatalkan tanpa navigasi |
 | Panel Console + `Clear` | `playground.html` | `previewErrorGuard()` di iframe mengirim `postMessage` tervalidasi; entri `.console-entry--log/info/warn/error` + `[data-console-output]`, indikator `[data-console-indicator]`, tombol `[data-console-clear]` |
 | Perbesar pratinjau | `playground.html` | Class `.is-preview-expanded` + `html.playground-preview-open`; `Escape` menutup dan mengembalikan fokus |
 | Hover micro-interaction | Kartu bidang, tombol, baris prinsip, tautan | Transisi CSS (inversi warna, tirai tombol, panah bergeser) |
@@ -239,15 +306,19 @@ Tanpa JavaScript, `<head>` tidak memasang class `.js`, sehingga `[data-reveal]` 
 - Formulir: setiap error terhubung ke field lewat `aria-describedby`, ringkasan lewat `role="status" aria-live="polite"`.
 - Playground: tab `role="tab"` + `aria-selected` + roving tabindex + panel `role="tabpanel"`; tombol `Run`/`Reset`/`Perbesar`/`Clear` adalah `<button>` asli dengan tinggi sentuh ≥44px; lapisan highlight `aria-hidden="true"` dan `pointer-events: none` sehingga textarea asli tetap menjadi kontrol yang dioperasikan; perubahan status pratinjau diumumkan lewat `role="status" aria-live="polite"`; area Console memakai `role="log" aria-live="polite" aria-relevant="additions"` dan dapat difokuskan untuk digulir dengan keyboard; `Escape` menutup pratinjau layar penuh dan mengembalikan fokus; teks `aria-label` tombol perbesar berubah sesuai keadaan.
 - Animasi menghormati `prefers-reduced-motion`; nama/atribut dekoratif memakai `aria-hidden`.
-- Diuji dengan Chromium headless via CDP pada lebar 360, 390, 768, dan 1366 px: tidak ada overflow horizontal halaman, tidak ada error konsol dari kode situs, seluruh tautan internal valid. Header dengan enam tautan juga diuji pada 880–1440 px (mulai 900px desktop, 1024px menampilkan `.brand-meta`).
-- Diuji interaktif: filter (termasuk kondisi kosong), akordeon + buka via hash, timeline (klik, prev/next, keyboard), menu mobile (buka/tutup, Escape, klik luar, resize), formulir (kosong, sebagian, valid, kontak kosong vs terisi).
-- Playground diuji khusus (rangkaian pemeriksaan otomatis via Chromium CDP): contoh awal merender `<h1>` teal dan teks yang diubah JavaScript; highlight HTML/CSS/JS muncul dengan token berbeda warna dan berubah saat mengetik/menghapus; teks highlight selalu identik dengan isi editor meski berisi `<`, `>`, kutip, `&`, `</script>`, atau `<img onerror>` dan tidak menyuntikkan elemen; scroll highlight + gutter sinkron dengan textarea hingga ujung; Console menampilkan `log/info/warn/error`, objek/array/Error/Map/Set/nilai khusus, error runtime (termasuk sintaks) dan `unhandledrejection`, lalu `Clear` mengosongkan; `Run`/`Ctrl+Enter` membersihkan keluaran lama dan menjalankan kode terbaru; `Reset` memulihkan contoh; pesan palsu dari halaman induk maupun iframe lain ditolak, begitu pula payload tidak valid; tab dapat dipindah lewat klik dan keyboard; perbesar pratinjau memenuhi viewport, Console tetap terlihat dan dapat digulir, `Escape` dari dalam iframe maupun halaman menutupnya; halaman serta menu mobile tetap rapi tanpa overflow horizontal di 360/390/768/1366.
+- Web Basics: `<details>/<summary>` native (materi tetap terbaca tanpa JS), pencarian berlabel, tombol filter `aria-pressed`, status hasil `role="status"`/`aria-live`, tombol salin dengan `aria-label` yang berubah, daftar isi `<nav aria-label>`, dan fokus yang jelas pada kontrol.
+- Diuji dengan Chromium headless via CDP — **8 halaman × 11 lebar** (360, 390, 768, 900, 1023, 1024, 1100, 1200, 1280, 1366, 1440 px): tidak ada overflow horizontal, tidak ada error konsol, seluruh tautan internal valid. Tujuh tautan navigasi konsisten (urutan, nomor 01–07, teks, `aria-current`), tidak pernah bertabrakan dengan brand/CTA dan tetap satu baris pada 900–1440 px; `.brand-meta` hanya tampil mulai 1200 px. Menu mobile (buka, Escape + fokus kembali, klik luar) bekerja di kedelapan halaman.
+- Web Basics diuji khusus: 33 topik (8 HTML, 13 CSS, 12 JS; 20 Pemula, 11 Menengah, 2 Lanjutan), id unik, 9 bagian berurutan, TOC cocok, 33 kunci registry, 66 tautan Playground; state URL (`q`/`bahasa`/`level`) dan fallback parameter tidak valid, pencarian multi-kata, filter, empty state + reset, `Escape`, buka `<details>` native, `hashchange`/`popstate`, deep link ke topik dan bagian, prev/next hanya pada topik terlihat, serta fokus. Tombol salin diuji dengan klik mouse nyata (bukan `.click()`): jalur clipboard API dan fallback menghasilkan teks identik tanpa `\u200B`, dengan umpan balik tombol + live region.
+- Diuji interaktif lintas situs: filter proyek (termasuk kondisi kosong), akordeon + buka via hash, timeline (klik, prev/next, keyboard), menu mobile, formulir Join (kosong, sebagian, valid, kontak kosong vs terisi), callout Web Basics di `learning.html`.
+- Playground diuji khusus (rangkaian pemeriksaan otomatis via Chromium CDP): contoh awal bawaan merender `<h1>` teal dan teks yang diubah JavaScript; highlight HTML/CSS/JS muncul dengan token berbeda warna dan berubah saat mengetik/menghapus; teks highlight selalu identik dengan isi editor meski berisi `<`, `>`, kutip, `&`, `</script>`, atau `<img onerror>` dan tidak menyuntikkan elemen; scroll highlight + gutter sinkron dengan textarea hingga ujung; Console menampilkan `log/info/warn/error`, objek/array/Error/Map/Set/nilai khusus, error runtime (termasuk sintaks) dan `unhandledrejection`, lalu `Clear` mengosongkan; `Run`/`Ctrl+Enter` membersihkan keluaran lama dan menjalankan kode terbaru; `Reset` memulihkan contoh; pesan palsu dari halaman induk maupun iframe lain ditolak, begitu pula payload tidak valid; tab dapat dipindah lewat klik dan keyboard; perbesar pratinjau memenuhi viewport, Console tetap terlihat dan dapat digulir, `Escape` dari dalam iframe maupun halaman menutupnya; halaman serta menu mobile tetap rapi tanpa overflow horizontal di 360/390/768/1366. Regresi Playground lulus **109/109** pemeriksaan.
+- Preset Web Basics diuji untuk seluruh 33 slug: tab awal benar, isi ketiga editor sama dengan registry, banner + judul + tautan kembali tampil, `srcdoc` termuat, seluruh 33 pratinjau menghasilkan body tidak kosong tanpa error Console. Empat preset interaktif (`js-async`, `js-event-listener`, `js-validasi-form`, `js-manipulasi-html`) diuji lewat DOM iframe: status memuat → berhasil, input + klik, validasi form, dan pembuatan item DOM aman. `Reset` memulihkan kode + tab preset lalu menjalankan ulang; tujuh variasi slug tidak valid kembali ke contoh bawaan; tautan kembali membuka topik asal di `web-basics.html#<slug>` dan menggulir tepat di bawah header sticky.
 
 ## Catatan pengembangan
 
 - Tidak ada dependensi eksternal, font eksternal, atau pelacak.
 - Untuk kontak, `contact.whatsapp` diisi langsung berupa URL `https://wa.me/...` di `js/config.js`; `contact.instagram` berupa URL profil.
 - Jika nanti memerlukan backend (misalnya penyimpanan pesan), ganti blok pembuatan `mailto:` di `initJoinForm()` dengan `fetch()` ke endpoint tanpa mengubah struktur HTML.
-- Playground sengaja tidak menyimpan kode pengguna dan tidak mengirimkannya ke mana pun; jangan tambahkan `allow-same-origin` ke `sandbox` iframe karena itu akan menghapus isolasi antara kode pengguna dan halaman utama. Jika suatu saat ingin menyimpan kode, gunakan `localStorage` dengan tombol eksplisit, bukan eksekusi di dokumen utama.
-- Saat mengubah `previewErrorGuard()`, ingat fungsi itu disisipkan ke iframe lewat `toString()`: kodenya harus mandiri (tidak boleh merujuk variabel halaman induk) dan tidak boleh memuat literal `</script>`. Jangan pernah merender teks dari `postMessage` atau editor dengan `innerHTML`; pertahankan pemeriksaan `event.source === previewFrame.contentWindow` dan validasi bentuk data di halaman induk.
+- Playground sengaja tidak menyimpan kode pengguna dan tidak mengirimkannya ke mana pun; jangan tambahkan `allow-same-origin` ke `sandbox` iframe karena itu akan menghapus isolasi antara kode pengguna dan halaman utama. Jangan pula menambahkan `allow-forms` hanya demi submit form: `previewFormBridge()` sudah menyediakan event `submit` yang aman tanpa navigasi. Jika suatu saat ingin menyimpan kode, gunakan `localStorage` dengan tombol eksplisit, bukan eksekusi di dokumen utama.
+- Saat mengubah `previewErrorGuard()` atau `previewFormBridge()`, ingat kedua fungsi disisipkan ke iframe lewat `toString()`: kodenya harus mandiri (tidak boleh merujuk variabel halaman induk) dan tidak boleh memuat literal `</script>`. Jangan pernah merender teks dari `postMessage` atau editor dengan `innerHTML`; pertahankan pemeriksaan `event.source === previewFrame.contentWindow` dan validasi bentuk data di halaman induk. `previewFormBridge()` hanya menangani klik tombol submit dan Enter di input, mengikuti `novalidate`/validasi bawaan, dan tidak pernah mengirim data ke jaringan.
+- Preset Playground hanya berasal dari registry `window.TDL_PLAYGROUND_EXAMPLES` di `js/playground-examples.js`; parameter `?contoh=` tidak boleh dipakai untuk mengeksekusi kode arbitrer. Saat menambah topik Web Basics yang memiliki preset, samakan `slug` dengan kunci registry dan `back: "web-basics.html#<slug>"`.
 - Font yang terlihat bergantung pada perangkat: di perangkat yang tidak memiliki Helvetica/Palatino, tumpukan font akan memakai fallback Arial/Georgia yang setara; editor memakai tumpukan monospace sistem (SFMono/Cascadia/Roboto Mono/Consolas/monospace).

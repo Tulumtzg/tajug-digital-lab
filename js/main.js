@@ -12,6 +12,7 @@
    08. Tautan kontak dari js/config.js
    09. Formulir minat: validasi inline, penghitung karakter, draf surel
    10. Code Playground (syntax highlighting, preview, Console; hanya di playground.html)
+   11. Web Basics (pencarian, filter, salin kode, TOC, prev/next; hanya di web-basics.html)
 
    Prinsip: progressive enhancement. Tanpa JavaScript, konten tetap tampil
    dan semua tautan antarhalaman tetap berfungsi. Semua panel yang bisa
@@ -1771,8 +1772,169 @@
       js: "document.querySelector('h1').textContent = 'Aku berhasil menjalankan JavaScript!';"
     };
 
+    /* Preset dari Web Basics: hanya slug yang terdaftar di registry statis
+       window.TDL_PLAYGROUND_EXAMPLES yang diterima. Query string tidak pernah
+       dipakai sebagai sumber kode. Tanpa ?contoh yang valid, Playground
+       berperilaku persis seperti semula. */
+    var initialTab = "html";
+    var preset = null;
+    var requestedExample = "";
+
+    try {
+      requestedExample = new URLSearchParams(window.location.search).get("contoh") || "";
+    } catch (ignorePresetQuery) {
+      requestedExample = "";
+    }
+
+    if (/^[a-z0-9-]+$/.test(requestedExample)) {
+      var registry = window.TDL_PLAYGROUND_EXAMPLES;
+      if (registry && Object.prototype.hasOwnProperty.call(registry, requestedExample)) {
+        var candidate = registry[requestedExample];
+        if (
+          candidate &&
+          typeof candidate.html === "string" &&
+          typeof candidate.css === "string" &&
+          typeof candidate.js === "string" &&
+          ["html", "css", "js"].indexOf(candidate.tab) > -1
+        ) {
+          preset = candidate;
+          initialTab = candidate.tab;
+          SAMPLE = {
+            html: candidate.html,
+            css: candidate.css,
+            js: candidate.js
+          };
+        }
+      }
+    }
+
+    /* Jembatan submit form untuk dokumen pratinjau. Karena iframe memakai
+       sandbox="allow-scripts" tanpa allow-forms, browser memblokir pengiriman
+       form sebelum event submit sempat muncul. Fungsi ini meniru alur yang
+       aman: jalankan validasi bawaan bila perlu, lalu kirim event submit yang
+       bisa dibatalkan tanpa pernah menavigasi iframe. Dipanggil hanya di
+       dalam srcdoc, bukan di halaman induk. */
+    function previewFormBridge() {
+      function dispatchSubmit(form, submitter) {
+        if (!form || typeof form.dispatchEvent !== "function") {
+          return;
+        }
+
+        if (!form.noValidate && typeof form.checkValidity === "function") {
+          var valid = true;
+          try {
+            valid = form.checkValidity();
+          } catch (ignoreValidity) {}
+          if (!valid) {
+            try {
+              if (typeof form.reportValidity === "function") {
+                form.reportValidity();
+              }
+            } catch (ignoreReport) {}
+            return;
+          }
+        }
+
+        var event;
+        try {
+          event = new SubmitEvent("submit", {
+            bubbles: true,
+            cancelable: true,
+            submitter: submitter || null
+          });
+        } catch (ignoreSubmitEvent) {
+          event = document.createEvent("Event");
+          event.initEvent("submit", true, true);
+        }
+        form.dispatchEvent(event);
+      }
+
+      function findSubmitControl(target) {
+        if (!target || typeof target.closest !== "function") {
+          return null;
+        }
+        var control = target.closest('button, input[type="submit"], input[type="image"]');
+        if (!control) {
+          return null;
+        }
+        if (control.tagName === "BUTTON" && control.type !== "submit") {
+          return null;
+        }
+        if (
+          control.tagName === "INPUT" &&
+          control.type !== "submit" &&
+          control.type !== "image"
+        ) {
+          return null;
+        }
+        return control.form ? control : null;
+      }
+
+      document.addEventListener(
+        "click",
+        function (event) {
+          if (
+            event.defaultPrevented ||
+            (typeof event.button === "number" && event.button !== 0)
+          ) {
+            return;
+          }
+          var control = findSubmitControl(event.target);
+          if (!control) {
+            return;
+          }
+          event.preventDefault();
+          dispatchSubmit(control.form, control);
+        },
+        false
+      );
+
+      document.addEventListener(
+        "keydown",
+        function (event) {
+          if (event.defaultPrevented || event.key !== "Enter" || event.isComposing) {
+            return;
+          }
+          var target = event.target;
+          if (!target || !target.form) {
+            return;
+          }
+          var tag = target.tagName;
+          if (tag === "TEXTAREA" || tag === "BUTTON" || tag === "SELECT" || tag === "A") {
+            return;
+          }
+          if (
+            tag === "INPUT" &&
+            /^(button|submit|reset|checkbox|radio|file|image|range|color)$/i.test(
+              target.type || ""
+            )
+          ) {
+            return;
+          }
+
+          var form = target.form;
+          var submitter = form.querySelector(
+            'button[type="submit"], button:not([type]), input[type="submit"], input[type="image"]'
+          );
+          if (!submitter) {
+            var fields = form.querySelectorAll(
+              'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]), select, textarea'
+            );
+            if (fields.length > 1) {
+              return;
+            }
+            submitter = null;
+          }
+          event.preventDefault();
+          dispatchSubmit(form, submitter);
+        },
+        false
+      );
+    }
+
     /* Penjaga galat + console guard yang ditempel di <head> pratinjau. */
     var ERROR_GUARD = "<script>(" + previewErrorGuard.toString() + ")();</" + "script>";
+    var FORM_BRIDGE = "<script>(" + previewFormBridge.toString() + ")();</" + "script>";
 
     var CONSOLE_LEVEL_LABELS = {
       log: "LOG",
@@ -1799,6 +1961,23 @@
     var consoleIndicator = root.querySelector("[data-console-indicator]");
     var consoleIndicatorLabel = root.querySelector("[data-console-indicator-label]");
     var consoleClearButton = root.querySelector("[data-console-clear]");
+    var presetBanner = root.querySelector("[data-playground-preset]");
+    var presetTitle = root.querySelector("[data-playground-preset-title]");
+    var presetBack = root.querySelector("[data-playground-back]");
+
+    if (preset && presetBanner) {
+      presetBanner.hidden = false;
+      if (presetTitle) {
+        presetTitle.textContent = typeof preset.title === "string" ? preset.title : "Contoh Web Basics";
+      }
+      if (presetBack) {
+        var safeBack =
+          typeof preset.back === "string" && /^web-basics\.html#[a-z0-9-]+$/.test(preset.back)
+            ? preset.back
+            : "web-basics.html";
+        presetBack.setAttribute("href", safeBack);
+      }
+    }
 
     var tabs = qsa("[data-editor-tab]", root);
     var panels = qsa("[data-editor-panel]", root);
@@ -1848,6 +2027,7 @@
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         ERROR_GUARD,
+        FORM_BRIDGE,
         "<style>",
         safeCss,
         "</style>",
@@ -2167,9 +2347,13 @@
         syncGutterScroll(key);
       });
 
-      setActiveTab("html", false);
+      setActiveTab(initialTab, false);
       setExpanded(false);
-      runPreview("Contoh awal dipulihkan dan dijalankan.");
+      runPreview(
+        preset
+          ? "Contoh Web Basics dimuat ulang dan dijalankan."
+          : "Contoh awal dipulihkan dan dijalankan."
+      );
     }
 
     function setExpanded(nextState) {
@@ -2332,8 +2516,566 @@
       });
     }
 
-    setActiveTab("html", false);
-    runPreview("Contoh awal dijalankan.");
+    // Tanpa preset, isi editor tetap berasal dari markup (perilaku lama).
+    // Dengan preset, SAMPLE ditulis ke editor sebelum pratinjau pertama.
+    if (preset) {
+      editors.html.value = SAMPLE.html;
+      editors.css.value = SAMPLE.css;
+      editors.js.value = SAMPLE.js;
+      ["html", "css", "js"].forEach(function (key) {
+        updateGutter(key);
+        syncGutterScroll(key);
+      });
+    }
+
+    setActiveTab(initialTab, false);
+    runPreview(
+      preset
+        ? "Contoh Web Basics dimuat dan dijalankan."
+        : "Contoh awal dijalankan."
+    );
+  }
+
+  /* ------------------------------------------------------------------------
+     11. Web Basics (pencarian, filter, accordion, salin, TOC, prev/next)
+     Hanya aktif di web-basics.html. Materi tetap terbaca tanpa JavaScript
+     karena semua topik memakai <details>/<summary> native.
+     ------------------------------------------------------------------------ */
+  function initWebBasics() {
+    var page = document.querySelector("[data-wb-page]");
+    var toolbar = document.querySelector("[data-wb-toolbar]");
+
+    if (!page || !toolbar) {
+      return;
+    }
+
+    var topics = qsa(".wb-topic", page);
+    var groups = qsa(".wb-group", page);
+    var list = page.querySelector("[data-wb-list]");
+    var searchInput = page.querySelector("[data-wb-search]");
+    var searchClear = page.querySelector("[data-wb-search-clear]");
+    var status = page.querySelector("[data-wb-status]");
+    var resetButton = page.querySelector("[data-wb-reset]");
+    var emptyState = page.querySelector("[data-wb-empty]");
+    var emptyReset = page.querySelector("[data-wb-empty-reset]");
+    var languageButtons = qsa("[data-wb-language]", page);
+    var levelButtons = qsa("[data-wb-level]", page);
+    var liveRegion = page.querySelector("[data-wb-live]");
+    var totalTopics = topics.length;
+
+    var VALID_LANGUAGES = ["all", "html", "css", "js"];
+    var VALID_LEVELS = ["all", "pemula", "menengah", "lanjutan"];
+
+    var state = {
+      query: "",
+      language: "all",
+      level: "all"
+    };
+    var searchTimer = null;
+
+    function stripDiacritics(value) {
+      var text = String(value == null ? "" : value).toLowerCase();
+      if (typeof text.normalize === "function") {
+        text = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+      return text;
+    }
+
+    function stripZeroWidth(value) {
+      return String(value).replace(/\u200B/g, "");
+    }
+
+    function pad(value) {
+      return value < 10 ? "0" + value : String(value);
+    }
+
+    function normalizeState(query, language, level) {
+      var q = String(query == null ? "" : query).replace(/\s+/g, " ").trim();
+      return {
+        query: q,
+        language: VALID_LANGUAGES.indexOf(language) > -1 ? language : "all",
+        level: VALID_LEVELS.indexOf(level) > -1 ? level : "all"
+      };
+    }
+
+    var entries = topics.map(function (topic) {
+      return {
+        element: topic,
+        language: topic.getAttribute("data-language") || "",
+        level: topic.getAttribute("data-level") || "",
+        haystack: stripDiacritics(
+          (topic.getAttribute("data-search") || "") + " " + (topic.id || "")
+        )
+      };
+    });
+
+    function announce(message) {
+      if (liveRegion) {
+        liveRegion.textContent = message;
+      }
+    }
+
+    function isFiltered() {
+      return state.query !== "" || state.language !== "all" || state.level !== "all";
+    }
+
+    function updateUrl() {
+      var params = new URLSearchParams();
+
+      if (state.query) {
+        params.set("q", state.query);
+      }
+      if (state.language !== "all") {
+        params.set("bahasa", state.language);
+      }
+      if (state.level !== "all") {
+        params.set("level", state.level);
+      }
+
+      var query = params.toString();
+      var url = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
+
+      try {
+        window.history.replaceState(null, "", url);
+      } catch (ignoreHistory) {}
+    }
+
+    function readUrlState() {
+      var params = new URLSearchParams(window.location.search);
+      state = normalizeState(
+        params.get("q") || "",
+        (params.get("bahasa") || "all").toLowerCase(),
+        (params.get("level") || "all").toLowerCase()
+      );
+      if (searchInput) {
+        searchInput.value = state.query;
+      }
+    }
+
+    function updateChips() {
+      languageButtons.forEach(function (button) {
+        button.setAttribute(
+          "aria-pressed",
+          button.getAttribute("data-wb-language") === state.language ? "true" : "false"
+        );
+      });
+      levelButtons.forEach(function (button) {
+        button.setAttribute(
+          "aria-pressed",
+          button.getAttribute("data-wb-level") === state.level ? "true" : "false"
+        );
+      });
+    }
+
+    function setStepper(button, target) {
+      if (!button) {
+        return;
+      }
+
+      var title = button.querySelector("[data-wb-prev-title], [data-wb-next-title]");
+
+      if (!target) {
+        button.hidden = true;
+        button.disabled = true;
+        button.removeAttribute("data-wb-target");
+        if (title) {
+          title.textContent = "";
+        }
+        return;
+      }
+
+      button.hidden = false;
+      button.disabled = false;
+      button.setAttribute("data-wb-target", target.id);
+      if (title) {
+        title.textContent = target.getAttribute("data-wb-title") || target.id;
+      }
+    }
+
+    function updateSteppers() {
+      var visible = topics.filter(function (topic) {
+        return !topic.hidden;
+      });
+
+      visible.forEach(function (topic, index) {
+        setStepper(topic.querySelector("[data-wb-prev]"), visible[index - 1] || null);
+        setStepper(topic.querySelector("[data-wb-next]"), visible[index + 1] || null);
+      });
+    }
+
+    function applyFilters(options) {
+      var settings = options || {};
+      var terms = stripDiacritics(state.query).split(/\s+/).filter(Boolean);
+      var visibleCount = 0;
+
+      entries.forEach(function (entry) {
+        var matchesQuery = terms.every(function (term) {
+          return entry.haystack.indexOf(term) > -1;
+        });
+        var matchesLanguage =
+          state.language === "all" || entry.language === state.language;
+        var matchesLevel = state.level === "all" || entry.level === state.level;
+        var isVisible = matchesQuery && matchesLanguage && matchesLevel;
+
+        entry.element.hidden = !isVisible;
+        if (isVisible) {
+          visibleCount += 1;
+        }
+      });
+
+      groups.forEach(function (group) {
+        var hasVisible = qsa(".wb-topic", group).some(function (topic) {
+          return !topic.hidden;
+        });
+        group.hidden = !hasVisible;
+      });
+
+      if (list) {
+        list.hidden = visibleCount === 0;
+      }
+      if (emptyState) {
+        emptyState.hidden = visibleCount !== 0;
+      }
+      if (status) {
+        status.textContent =
+          "Menampilkan " + pad(visibleCount) + " dari " + pad(totalTopics) + " topik";
+      }
+      if (searchClear) {
+        searchClear.hidden = state.query === "";
+      }
+      if (resetButton) {
+        resetButton.hidden = !isFiltered();
+      }
+
+      updateChips();
+      updateSteppers();
+
+      if (settings.announce) {
+        announce(
+          visibleCount === 0
+            ? "Tidak ada topik yang cocok dengan pencarian atau filter."
+            : "Menampilkan " + visibleCount + " dari " + totalTopics + " topik."
+        );
+      }
+    }
+
+    function commitSearch() {
+      if (!searchInput) {
+        return;
+      }
+      state.query = normalizeState(searchInput.value, state.language, state.level).query;
+      applyFilters({ announce: true });
+      updateUrl();
+    }
+
+    function resetFilters() {
+      if (searchTimer) {
+        window.clearTimeout(searchTimer);
+        searchTimer = null;
+      }
+      state = normalizeState("", "all", "all");
+      if (searchInput) {
+        searchInput.value = "";
+      }
+      applyFilters({ announce: true });
+      updateUrl();
+      if (searchInput) {
+        searchInput.focus();
+      }
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        if (searchTimer) {
+          window.clearTimeout(searchTimer);
+        }
+        searchTimer = window.setTimeout(function () {
+          searchTimer = null;
+          commitSearch();
+        }, 70);
+      });
+
+      searchInput.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && searchInput.value !== "") {
+          event.preventDefault();
+          resetFilters();
+        }
+      });
+    }
+
+    if (searchClear) {
+      searchClear.addEventListener("click", function () {
+        resetFilters();
+      });
+    }
+
+    languageButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        state.language = button.getAttribute("data-wb-language") || "all";
+        applyFilters({ announce: true });
+        updateUrl();
+      });
+    });
+
+    levelButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        state.level = button.getAttribute("data-wb-level") || "all";
+        applyFilters({ announce: true });
+        updateUrl();
+      });
+    });
+
+    if (resetButton) {
+      resetButton.addEventListener("click", resetFilters);
+    }
+    if (emptyReset) {
+      emptyReset.addEventListener("click", resetFilters);
+    }
+
+    /* ---------- Syntax highlighting untuk blok kode materi ---------- */
+
+    qsa("code[data-code-lang]", page).forEach(function (code) {
+      var language = code.getAttribute("data-code-lang");
+      if (language !== "html" && language !== "css" && language !== "js") {
+        return;
+      }
+      var source = stripZeroWidth(code.textContent);
+      pgRenderHighlight(code, language, source);
+    });
+
+    /* ---------- Salin kode + fallback ---------- */
+
+    function legacyCopy(text) {
+      return new Promise(function (resolve, reject) {
+        var helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.setAttribute("aria-hidden", "true");
+        helper.tabIndex = -1;
+        helper.style.position = "fixed";
+        helper.style.top = "0";
+        helper.style.left = "-9999px";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+
+        var selection = document.getSelection();
+        var previousRange =
+          selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+
+        helper.select();
+        helper.setSelectionRange(0, helper.value.length);
+
+        var copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch (ignoreCopy) {
+          copied = false;
+        }
+
+        document.body.removeChild(helper);
+
+        if (selection) {
+          selection.removeAllRanges();
+          if (previousRange) {
+            selection.addRange(previousRange);
+          }
+        }
+
+        if (copied) {
+          resolve();
+        } else {
+          reject(new Error("copy command failed"));
+        }
+      });
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return navigator.clipboard.writeText(text).catch(function () {
+          return legacyCopy(text);
+        });
+      }
+      return legacyCopy(text);
+    }
+
+    function setCopyFeedback(button, message, stateClass) {
+      var originalLabel = button.getAttribute("data-wb-copy-label");
+      var originalText = button.getAttribute("data-wb-copy-text") || "Salin kode";
+
+      if (!originalLabel) {
+        originalLabel = button.getAttribute("aria-label") || originalText;
+        button.setAttribute("data-wb-copy-label", originalLabel);
+        button.setAttribute("data-wb-copy-text", originalText);
+      }
+
+      if (button._wbCopyTimer) {
+        window.clearTimeout(button._wbCopyTimer);
+        button._wbCopyTimer = null;
+      }
+
+      button.textContent = message;
+      button.setAttribute("aria-label", message);
+      button.classList.toggle("is-copied", stateClass === "copied");
+      button.classList.toggle("is-failed", stateClass === "failed");
+
+      button._wbCopyTimer = window.setTimeout(function () {
+        button.textContent = originalText;
+        button.setAttribute("aria-label", originalLabel);
+        button.classList.remove("is-copied", "is-failed");
+        button._wbCopyTimer = null;
+      }, 1800);
+    }
+
+    page.addEventListener("click", function (event) {
+      var button = event.target.closest ? event.target.closest("[data-wb-copy]") : null;
+      if (!button || !page.contains(button)) {
+        return;
+      }
+
+      var block = button.closest(".wb-code");
+      var code = block ? block.querySelector("code[data-code-lang]") : null;
+      if (!code) {
+        return;
+      }
+
+      var text = stripZeroWidth(code.textContent);
+      copyText(text).then(
+        function () {
+          setCopyFeedback(button, "Tersalin", "copied");
+          announce("Kode disalin ke papan klip.");
+        },
+        function () {
+          setCopyFeedback(button, "Gagal menyalin", "failed");
+          announce("Kode gagal disalin. Pilih teks kode lalu salin secara manual.");
+        }
+      );
+    });
+
+    /* ---------- Navigasi topik: hash, TOC, prev/next ---------- */
+
+    function scrollToElement(element, smooth) {
+      if (!element) {
+        return;
+      }
+      var reduce = prefersReducedMotion && prefersReducedMotion.matches;
+      try {
+        element.scrollIntoView({
+          behavior: smooth && !reduce ? "smooth" : "instant",
+          block: "start"
+        });
+      } catch (ignoreScroll) {
+        element.scrollIntoView();
+      }
+    }
+
+    function openFromHash(smooth) {
+      var raw = window.location.hash ? window.location.hash.slice(1) : "";
+      if (!raw) {
+        return false;
+      }
+
+      var id = raw;
+      try {
+        id = decodeURIComponent(raw);
+      } catch (ignoreDecode) {}
+
+      var target = document.getElementById(id);
+      if (!target) {
+        return false;
+      }
+
+      var topic = target.closest ? target.closest(".wb-topic") : null;
+      if (!topic || !page.contains(topic) || topic.hidden) {
+        return false;
+      }
+
+      topic.open = true;
+
+      var scrollTarget = target === topic ? topic.querySelector(".wb-topic-trigger") : target;
+      window.requestAnimationFrame(function () {
+        scrollToElement(scrollTarget, smooth);
+      });
+      return true;
+    }
+
+    function focusTopic(id, pushHistory) {
+      var topic = document.getElementById(id);
+      if (!topic || !topic.classList.contains("wb-topic") || topic.hidden) {
+        return;
+      }
+
+      topic.open = true;
+      if (pushHistory) {
+        try {
+          window.history.pushState(
+            null,
+            "",
+            window.location.pathname + window.location.search + "#" + id
+          );
+        } catch (ignorePush) {
+          window.location.hash = id;
+        }
+      }
+      window.requestAnimationFrame(function () {
+        scrollToElement(topic.querySelector(".wb-topic-trigger"), true);
+      });
+    }
+
+    qsa("[data-wb-prev], [data-wb-next]", page).forEach(function (button) {
+      button.addEventListener("click", function () {
+        var targetId = button.getAttribute("data-wb-target");
+        if (targetId) {
+          focusTopic(targetId, true);
+        }
+      });
+    });
+
+    topics.forEach(function (topic) {
+      topic.addEventListener("toggle", function () {
+        var hash = window.location.hash;
+        if (topic.open) {
+          if (hash.indexOf("#" + topic.id) !== 0) {
+            try {
+              window.history.replaceState(
+                null,
+                "",
+                window.location.pathname + window.location.search + "#" + topic.id
+              );
+            } catch (ignoreOpenHash) {}
+          }
+        } else if (hash === "#" + topic.id || hash.indexOf("#" + topic.id + "-") === 0) {
+          try {
+            window.history.replaceState(
+              null,
+              "",
+              window.location.pathname + window.location.search
+            );
+          } catch (ignoreCloseHash) {}
+        }
+      });
+    });
+
+    window.addEventListener("hashchange", function () {
+      openFromHash(true);
+    });
+
+    window.addEventListener("popstate", function () {
+      readUrlState();
+      applyFilters();
+      openFromHash(false);
+    });
+
+    /* ---------- Inisialisasi dari URL ---------- */
+
+    readUrlState();
+    applyFilters();
+    updateUrl();
+    openFromHash(false);
+    window.setTimeout(function () {
+      if (window.location.hash) {
+        openFromHash(false);
+      }
+    }, 80);
   }
 
   /* ------------------------------------------------------------------------
@@ -2350,6 +3092,7 @@
     initContactLinks();
     initJoinForm();
     initPlayground();
+    initWebBasics();
   }
 
   if (document.readyState === "loading") {
