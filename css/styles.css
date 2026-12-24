@@ -55,13 +55,13 @@
   /* Ukuran & ritme */
   --wrap: 88rem;
   --gutter: clamp(1.25rem, 4.5vw, 3.5rem);
-  --header-h: 4rem;
+  --header-h: 4.5rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (min-width: 56.25em) {
   :root {
-    --header-h: 4.5rem;
+    --header-h: 5.25rem;
   }
 }
 
@@ -481,18 +481,24 @@ button, input, select, textarea {
   flex-shrink: 0;
 }
 
-/* Logo sementara Tajug Digital Lab (paket tajug-logo-kit): SVG transparan
-   dengan bulan sabit, atap tajug, simbol kode, dan tagline. */
+/* Logo utama Tajug Digital Lab (varian terang untuk header): PNG transparan
+   berasio 840:305, teks/atap navy dengan aksen biru, turquoise, dan bulan emas.
+   Ukuran sama di seluruh halaman; tinggi mengikuti lebar header. */
 .brand-logo {
   display: block;
-  width: clamp(148px, 17vw, 214px);
-  height: auto;
-  max-height: 64px;
+  width: auto;
+  height: 60px;
+  max-width: 100%;
+  aspect-ratio: 840 / 305;
   object-fit: contain;
 }
 
 @media (max-width: 38em) {
-  .brand-logo { width: 148px; max-height: 52px; }
+  .brand-logo { height: 58px; }
+}
+
+@media (min-width: 56.25em) {
+  .brand-logo { height: clamp(68px, 5.7vw, 76px); }
 }
 
 /* Tombol menu mobile: garis dua yang berubah menjadi tanda silang */
@@ -3544,41 +3550,23 @@ textarea.form-control {
   color: var(--muted);
 }
 
-/* Wordmark raksasa sebagai penutup halaman — identitas paling kuat di footer */
-.footer-wordmark {
-  margin-top: clamp(2.5rem, 6vw, 4.5rem);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(3.3rem, 17.5vw, 17rem);
-  line-height: 0.78;
-  letter-spacing: -0.065em;
-  white-space: nowrap;
-  color: var(--color-teal);
-  user-select: none;
-}
-
-.footer-wordmark span {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-teal);
-}
-
-/* Logo resmi di footer beranda: SVG transparan di atas bidang kertas agar
-   teks navy logo tetap kontras terhadap latar navy footer. Rasio 10:3. */
+/* Logo utama Tajug Digital Lab (varian gelap untuk footer): PNG transparan
+   tanpa kotak latar, teks putih dengan simbol turquoise/biru dan bulan emas.
+   Satu komponen yang sama dipakai seluruh halaman, berasio 1120:406. */
 .footer-logo {
   display: flex;
   width: fit-content;
   max-width: 100%;
   margin-top: clamp(2.5rem, 6vw, 4.5rem);
-  padding: clamp(0.85rem, 2vw, 1.15rem) clamp(1rem, 2.4vw, 1.45rem);
-  background: var(--color-paper);
   line-height: 0;
 }
 
 .footer-logo img {
   display: block;
-  width: clamp(190px, 34vw, 330px);
+  width: clamp(230px, 34vw, 360px);
   height: auto;
-  aspect-ratio: 10 / 3;
+  aspect-ratio: 1120 / 406;
+  object-fit: contain;
 }
 
 .footer-bottom {
