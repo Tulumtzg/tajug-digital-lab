@@ -365,7 +365,7 @@ button, input, select, textarea {
   border-bottom-color: var(--line);
 }
 
-/* Garis progres baca tipis di bawah header (khusus beranda) */
+/* Garis progres baca tipis di bawah header (beranda & halaman editorial panjang) */
 .read-progress {
   position: absolute;
   left: 0;

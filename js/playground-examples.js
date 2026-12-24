@@ -2,7 +2,8 @@
    Tajug Digital Lab — js/playground-examples.js
    --------------------------------------------------------------------------
    Contoh kode bawaan untuk integrasi Web Basics → Code Playground.
-   Dimuat oleh playground.html dan web-basics.html SEBELUM js/main.js.
+   Dimuat oleh playground.html dan web-basics.html SEBELUM js/highlight.js,
+   js/main.js, dan modul halaman (playground.js / web-basics.js).
 
    Setiap kunci adalah id topik di web-basics.html. Playground hanya menerima
    parameter ?contoh=<kunci> yang cocok dengan daftar ini; kode pengguna dan
