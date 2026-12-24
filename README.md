@@ -17,7 +17,7 @@ Situs ini dibangun dengan **HTML, CSS, dan JavaScript murni**: tanpa framework, 
   - Off-White `#F4F5F2` (kertas)
   - Charcoal `#263746` (teks isi)
 - **Tipografi:** tanpa font eksternal — memakai tumpukan font sistem. Sans tegas untuk display, serif untuk aksen/editorial, monospace untuk metadata dan label uppercase.
-- **Penanda identitas:** logo utama sementara `assets/tajug-logo.svg` di header (SVG transparan dengan bulan sabit, atap tajug, simbol kode, orbit digital, dan tagline), favicon senada `assets/favicon.svg`, kicker monospace bernomor (`■ 01 / Filosofi`), indeks kartu hero, serta pernyataan identitas di footer.
+- **Penanda identitas:** logo utama sementara `assets/tajug-logo.svg` di header dan footer beranda (SVG transparan dengan bulan sabit, atap tajug, simbol kode, orbit digital, dan tagline; di footer beranda diberi bidang kertas agar teks navy tetap kontras), favicon senada `assets/favicon.svg`, kicker monospace bernomor (`■ 01 / Filosofi`), dan indeks kartu hero.
 - **Logo sementara:** paket logo diterapkan dari `tajug-logo-kit` (lihat aturan di `brand.css` kit): seluruh delapan halaman memakai markup header yang sama dengan `<img class="brand-logo">` dan `alt` deskriptif, sedangkan ukuran diatur `.brand-logo` (`clamp(148px, 17vw, 214px)`, tinggi maksimal 64px; di ≤38em lebar 148px dan tinggi maksimal 52px).
 - **Mobile-first:** gaya dasar untuk ponsel, lalu `@media (min-width: 40em)` (tablet) dan `@media (min-width: 56.25em)` (desktop).
 
